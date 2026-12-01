@@ -102,6 +102,16 @@ body:not(.facilitator) .fac{display:none!important}
 #startOverlay .welcome .textbtn:hover{color:#9A9A9A}
 #startOverlay .welcome .textbtn .key{color:#8E8E8E}
 #intro2{position:relative}
+/* tube pulls into the tunnel on the first welcome card (art: tube, tunnel back, tunnel front share one frame) */
+.tubeline{position:relative;width:calc(100% + 36px);margin:30px -18px 0;aspect-ratio:1000/53}
+.tb-art{position:absolute;left:52.2%;width:26.8%;top:0;max-width:none}
+.tb-clip{position:absolute;left:0;top:0;bottom:0;width:78.4%;overflow:hidden}
+.tb-tube{position:absolute;left:66.6%;width:34.2%;top:0;max-width:none;transform:translateX(-300%)}
+.tubeline.go .tb-tube{animation:tubeIn 2.8s cubic-bezier(.4,0,.3,1) forwards}
+.tubeline.done .tb-tube{transform:translateX(100%)}
+@keyframes tubeIn{from{transform:translateX(-300%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.tubeline.go .tb-tube{animation-duration:.01s}}
+#startOverlay #intro1 .textbtn{margin-top:30px}
 #startOverlay .welcome .imagine{margin-top:22px}
 .slot{display:flex;flex-direction:column;align-items:center}
 .hotel{transition:transform .7s ease;transform:translateY(calc(100% + 22px))}
@@ -211,6 +221,11 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
       <div class="welcome" id="intro1" hidden>
         <h2>Welcome to London</h2>
         <p class="story"><span>Imagine you are a <b>first time visitor</b></span><span>arriving at <b>Liverpool Street Station</b></span><span>after taking the Tube from the airport…</span></p>
+        <div class="tubeline" id="tubeline" aria-hidden="true">
+          <img class="tb-art" src="assets/tunnel-back.png" alt="">
+          <div class="tb-clip"><img class="tb-tube" src="assets/tube.png" alt=""></div>
+          <img class="tb-art" src="assets/tunnel-front.png" alt="">
+        </div>
         <button id="continueBtn" type="button" class="textbtn reveal">Press <span class="key">Space</span> to continue →</button>
       </div>
       <div class="welcome" id="intro2" hidden>
@@ -335,10 +350,12 @@ function canStart(){return $('startBtn').classList.contains('shown');}
 // appears after 3 s (hotel line slides up to make room), then the start button 5 s later
 function showIntro1(){
   clearReveal(); showCard('intro1');
-  const c=$('continueBtn');
-  if(S.intro1Seen){c.classList.add('shown');return;}
-  c.classList.remove('shown');
-  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},3000));
+  const c=$('continueBtn'), tl=$('tubeline');
+  if(S.intro1Seen){c.classList.add('shown');tl.classList.remove('go');tl.classList.add('done');return;}
+  c.classList.remove('shown');tl.classList.remove('go','done');
+  void tl.offsetWidth;                       // restart the animation
+  tl.classList.add('go');                    // tube runs for 2.8 s, then 3 s later "continue" fades in
+  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},2800+3000));
 }
 function canContinue(){return $('continueBtn').classList.contains('shown');}
 function nextIntro(){
