@@ -110,7 +110,7 @@ body:not(.facilitator) .fac{display:none!important}
 .tb-art{position:absolute;left:52.2%;width:26.8%;top:0;max-width:none}
 .tb-clip{position:absolute;left:13%;top:0;bottom:0;width:65.4%;overflow:hidden}  /* white margin on the left: the tube appears inside the card */
 .tb-tube{position:absolute;left:59.9%;width:41%;top:0;max-width:none;transform:translateX(-250%)}
-.tubeline.go .tb-tube{animation:tubeIn 4s linear forwards}
+.tubeline.go .tb-tube{animation:tubeIn 3.7s linear forwards}
 .tubeline.done .tb-tube{transform:translateX(100%)}
 @keyframes tubeIn{from{transform:translateX(-250%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.tubeline.go .tb-tube{animation-duration:.01s}}
@@ -357,8 +357,8 @@ function showIntro1(){
   if(S.intro1Seen){c.classList.add('shown');tl.classList.remove('go');tl.classList.add('done');return;}
   c.classList.remove('shown');tl.classList.remove('go','done');
   void tl.offsetWidth;                       // restart the animation
-  tl.classList.add('go');                    // tube runs for 4 s, then 1.5 s later "continue" fades in
-  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},4000+1500));
+  tl.classList.add('go');                    // tube runs for 3.7 s, then 1.5 s later "continue" fades in
+  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},3700+1500));
 }
 function canContinue(){return $('continueBtn').classList.contains('shown');}
 function nextIntro(){
@@ -367,7 +367,8 @@ function nextIntro(){
   const im=$('imagine'), sb=$('startBtn'), ho=$('hotel');
   if(S.introSeen){ho.classList.add('up');im.classList.add('shown');sb.classList.add('shown');return;}
   ho.classList.remove('up');im.classList.remove('shown');sb.classList.remove('shown');
-  revealTimers.push(setTimeout(()=>{ho.classList.add('up');im.classList.add('shown');},3000));
+  revealTimers.push(setTimeout(()=>ho.classList.add('up'),1800));   // hotel line finishes sliding up (1.2 s) just as the prompt starts to appear
+  revealTimers.push(setTimeout(()=>im.classList.add('shown'),3000));
   revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},6500));
 }
 function prevIntro(){showIntro1();}
