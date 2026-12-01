@@ -10,7 +10,7 @@ Part of the *Making as Enquiry: Experimenting & Iterating* unit, UAL London Coll
 
 ## Play
 
-- **Tester link:** `index.html`, which needs a computer with a keyboard. The tester sees a consent screen and one screening question, then the game, then two optional questions.
+- **Tester link:** `index.html` (live at https://lilchestnut.github.io/London-bus-simulation/), which needs a computer with a keyboard. The tester sees a consent screen and one screening question, then the game, then two optional questions.
 - **In-person session:** `index.html?mode=in-person`. This adds a *New session* button and the facilitator summary.
 - **Practice run:** `index.html?mode=in-person&practice`. Nothing is saved.
 - **Results (researcher only):** `results.html`. You log in with an emailed link.
