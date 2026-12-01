@@ -105,6 +105,7 @@ body:not(.facilitator) .fac{display:none!important}
 #startOverlay .welcome .textbtn .key{color:#8E8E8E}
 #intro2{position:relative}
 /* tube pulls into the tunnel on the first welcome card (art: tube, tunnel back, tunnel front share one frame) */
+#imagine,#startBtn{transition-duration:1.2s}
 .tubeline{position:relative;width:calc(100% + 36px);margin:30px -18px 0;aspect-ratio:1000/53}
 .tb-art{position:absolute;left:52.2%;width:26.8%;top:0;max-width:none}
 .tb-clip{position:absolute;left:13%;top:0;bottom:0;width:65.4%;overflow:hidden}  /* white margin on the left: the tube appears inside the card */
@@ -116,7 +117,7 @@ body:not(.facilitator) .fac{display:none!important}
 #startOverlay #intro1 .textbtn{margin-top:30px}
 #startOverlay .welcome .imagine{margin-top:22px}
 .slot{display:flex;flex-direction:column;align-items:center}
-.hotel{transition:transform .7s ease;transform:translateY(calc(100% + 22px))}
+.hotel{transition:transform 1.2s ease-in-out;transform:translateY(calc(100% + 22px))}
 .hotel.up{transform:none}
 #startOverlay #intro2{padding-bottom:56px}
 .reveal{opacity:0;visibility:hidden;transition:opacity .6s ease}
@@ -349,15 +350,15 @@ let revealTimers=[];
 function clearReveal(){revealTimers.forEach(clearTimeout);revealTimers=[];}
 function canStart(){return $('startBtn').classList.contains('shown');}
 // timed reveals: "continue" 3 s after the first card; on the second card the prompt
-// appears after 3 s (hotel line slides up to make room), then the start button 5 s later
+// appears after 3 s (hotel line slides up to make room), then the start button 3.5 s later
 function showIntro1(){
   clearReveal(); showCard('intro1');
   const c=$('continueBtn'), tl=$('tubeline');
   if(S.intro1Seen){c.classList.add('shown');tl.classList.remove('go');tl.classList.add('done');return;}
   c.classList.remove('shown');tl.classList.remove('go','done');
   void tl.offsetWidth;                       // restart the animation
-  tl.classList.add('go');                    // tube runs for 4 s, then 3 s later "continue" fades in
-  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},4000+3000));
+  tl.classList.add('go');                    // tube runs for 4 s, then 1.5 s later "continue" fades in
+  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},4000+1500));
 }
 function canContinue(){return $('continueBtn').classList.contains('shown');}
 function nextIntro(){
@@ -367,7 +368,7 @@ function nextIntro(){
   if(S.introSeen){ho.classList.add('up');im.classList.add('shown');sb.classList.add('shown');return;}
   ho.classList.remove('up');im.classList.remove('shown');sb.classList.remove('shown');
   revealTimers.push(setTimeout(()=>{ho.classList.add('up');im.classList.add('shown');},3000));
-  revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},8000));
+  revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},6500));
 }
 function prevIntro(){showIntro1();}
 function start(){if(!S||S.running||S.ended)return;S.running=true;$('startOverlay').hidden=true;stage.focus();log('Session started','version '+S.version+', '+MODE+', '+S.npcs.length+' bystanders, London buses: '+(S.familiarity||'not answered'));}
