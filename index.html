@@ -103,6 +103,14 @@ body:not(.facilitator) .fac{display:none!important}
 #startOverlay .welcome button{margin-top:44px;padding:10px 20px;font-size:min(21px,4.2cqw);white-space:nowrap}
 #startOverlay .welcome .textbtn{background:none;color:#C4C4C4;padding:0;box-shadow:none}
 #startOverlay .welcome .textbtn:hover{color:#9A9A9A}
+#startOverlay .welcome .textbtn .key{color:#8E8E8E}
+#intro2{position:relative}
+#startOverlay .welcome .imagine{margin-top:22px}
+#startOverlay #intro2{padding-bottom:56px}
+.reveal{opacity:0;visibility:hidden;transition:opacity .6s ease}
+.reveal.shown{opacity:1;visibility:visible}
+#startOverlay .welcome .backbtn{position:absolute;left:24px;bottom:12px;margin:0;background:none;color:#C4C4C4;font-size:24px;font-weight:400;padding:2px 8px;box-shadow:none;min-height:0;letter-spacing:0}
+#startOverlay .welcome .backbtn:hover{color:#8E8E8E}
 #startOverlay .welcome{box-shadow:0 12px 24px rgba(0,0,0,.28)}
 .endcard h2{margin:0}
 .endcard details{width:100%;margin-top:14px;text-align:left;border-top:1px solid #E2E2DD;padding-top:12px}
@@ -208,12 +216,14 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
       <div class="welcome" id="intro1" hidden>
         <h2>Welcome to London</h2>
         <p class="story"><span>Imagine you are a <b>first time visitor</b></span><span>arriving at <b>Liverpool Street Station</b></span><span>after taking the Tube from the airport…</span></p>
-        <button id="continueBtn" type="button" class="textbtn">Press Space to continue →</button>
+        <button id="continueBtn" type="button" class="textbtn">Press <span class="key">Space</span> to continue →</button>
       </div>
       <div class="welcome" id="intro2" hidden>
         <h2>Welcome to London</h2>
         <p class="story"><span>You need to take a bus to your hotel</span><span>– <b>Hyde London City</b></span></p>
-        <button id="startBtn" type="button">Press Space to start</button>
+        <p class="story imagine reveal" id="imagine"><span>Please imagine how you would</span><span>take a bus in real life</span></p>
+        <button id="startBtn" type="button" class="reveal">Press Space to start</button>
+        <button id="backBtn" type="button" class="backbtn" aria-label="Back to the previous card">←</button>
       </div>
     </div>
     <div class="overlay" id="endOverlay" hidden>
@@ -303,7 +313,7 @@ function newSession(){
      player:{x:235,y:1250,facing:1},lug:{x:206,y:1280},waving:false,waveStart:0,alarm:0,infoOpen:false,infoOpenedAt:0,
      buses:[],cars:[],nextBus:3.5,gapIdx:0,nextCar:1,busId:0,log:[],
      m:{busesPassed:0,waves:0,wavesAway:0,firstWave:null,infoOpens:0,infoTime:0,door:'-',bumps:0,result:'Not finished'},npcs:makePeople()};
-  showCard('consent'); $('questions').hidden=false; $('thanks').hidden=true; $('q1').value=''; $('q2').value='';
+  clearReveal(); showCard('consent'); $('questions').hidden=false; $('thanks').hidden=true; $('q1').value=''; $('q2').value='';
   const sb2=$('submitBtn'); sb2.disabled=false; sb2.textContent='Submit';
   $('startOverlay').hidden=false; $('endOverlay').hidden=true; $('toast').hidden=true;
   renderLog();
@@ -320,7 +330,19 @@ function fillLog(ul){
 let toastTimer=0;
 function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;toastTimer=2.4;}
 
-function nextIntro(){$('intro1').hidden=true;$('intro2').hidden=false;}
+// second card: the reflection line appears after 3 s, the start button 10 s after that
+let revealTimers=[];
+function clearReveal(){revealTimers.forEach(clearTimeout);revealTimers=[];}
+function canStart(){return $('startBtn').classList.contains('shown');}
+function nextIntro(){
+  $('intro1').hidden=true;$('intro2').hidden=false;clearReveal();
+  const im=$('imagine'), sb=$('startBtn');
+  if(S.introSeen){im.classList.add('shown');sb.classList.add('shown');return;}
+  im.classList.remove('shown');sb.classList.remove('shown');
+  revealTimers.push(setTimeout(()=>im.classList.add('shown'),3000));
+  revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},13000));
+}
+function prevIntro(){clearReveal();$('intro2').hidden=true;$('intro1').hidden=false;}
 function start(){if(!S||S.running||S.ended)return;S.running=true;$('startOverlay').hidden=true;stage.focus();log('Session started','version '+S.version+', '+MODE+', '+S.npcs.length+' bystanders, London buses: '+(S.familiarity||'not answered'));}
 function end(result){
   if(!S||S.ended)return;
@@ -423,7 +445,13 @@ function stopWave(){S.waving=false;log('Lowered hand','held '+(S.t-S.waveStart).
 window.addEventListener('keydown',e=>{
   const tag=(e.target&&e.target.tagName)||'';
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
-  if(S&&!S.running&&!S.ended&&!$('startOverlay').hidden&&e.key===' '){if($('intro1').hidden&&$('intro2').hidden)return;e.preventDefault();if(!e.repeat){if(!$('intro1').hidden)nextIntro();else start();}return;}
+  if(S&&!S.running&&!S.ended&&!$('startOverlay').hidden){
+    const on1=!$('intro1').hidden, on2=!$('intro2').hidden;
+    if(on1&&(e.key===' '||e.key==='ArrowRight')){e.preventDefault();if(!e.repeat)nextIntro();return;}
+    if(on2&&e.key==='ArrowLeft'){e.preventDefault();prevIntro();return;}
+    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat&&canStart())start();return;}
+    return;
+  }
   if(!S||!S.running)return;
   const k=e.key;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
@@ -595,8 +623,9 @@ async function submitAnswers(e){
   $('questions').hidden=true; $('thanks').hidden=false;
 }
 $('questions').addEventListener('submit',submitAnswers);
-$('startBtn').addEventListener('click',e=>{e.currentTarget.blur();start();});
+$('startBtn').addEventListener('click',e=>{e.currentTarget.blur();if(canStart())start();});
 $('continueBtn').addEventListener('click',e=>{e.currentTarget.blur();nextIntro();});
+$('backBtn').addEventListener('click',e=>{e.currentTarget.blur();prevIntro();});
 $('restartBtn').addEventListener('click',e=>{e.currentTarget.blur();newSession();});
 $('copySummary').addEventListener('click',copySummary);
 $('endBtn').addEventListener('click',e=>{e.currentTarget.blur();if(S&&S.running)end(MODE==='remote'?'Ended by tester':'Ended by facilitator');});
