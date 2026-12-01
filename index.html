@@ -77,13 +77,10 @@ button.big{font-size:17px;padding:10px 22px}
 .hud p{margin:0;font-size:3.1cqw;text-align:right;padding-bottom:.2cqw}
 #startOverlay{background:#C7C7C7}
 body:not(.facilitator) .fac{display:none!important}
-.consent .fine{text-align:left;font-size:min(13px,2.7cqw);line-height:1.45;color:#2A2B2E}
-.consent .fine p{text-transform:none;letter-spacing:0;font-size:inherit;margin:0 0 8px}
-.consent .fine ul{margin:0 0 8px;padding-left:18px}
-.consent .fine li{margin:0 0 5px}
+#startOverlay .consent .story{margin-top:14px}
+#startOverlay .consent h2+.story{margin-top:0}
 .consent .kbnote{color:#9B3D12!important;font-weight:600}
-#startOverlay .consent button{margin-top:18px}
-#startOverlay .consent h2{margin-bottom:14px}
+#startOverlay .consent button{margin-top:30px}
 .choices{display:flex;flex-direction:column;gap:10px;margin-top:22px;width:min(240px,100%)}
 #startOverlay .choices button{margin:0;background:#fff;color:#1B1B1D;border:2px solid #38B6F5;font-size:min(16px,3.4cqw);padding:9px 14px}
 #startOverlay .choices button:hover,#startOverlay .choices button:focus-visible{background:#E8F6FE}
@@ -106,6 +103,9 @@ body:not(.facilitator) .fac{display:none!important}
 #startOverlay .welcome .textbtn .key{color:#8E8E8E}
 #intro2{position:relative}
 #startOverlay .welcome .imagine{margin-top:22px}
+.slot{display:flex;flex-direction:column;align-items:center}
+.hotel{transition:transform .7s ease;transform:translateY(calc(100% + 22px))}
+.hotel.up{transform:none}
 #startOverlay #intro2{padding-bottom:56px}
 .reveal{opacity:0;visibility:hidden;transition:opacity .6s ease}
 .reveal.shown{opacity:1;visibility:visible}
@@ -192,16 +192,11 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
     <div class="overlay" id="startOverlay">
       <div class="welcome consent" id="consent">
         <h2>Before you start</h2>
-        <div class="fine">
-          <p>This is a short test (about 3 minutes) for a design research project at UAL London College of Communication.</p>
-          <ul>
-            <li>It records what you do in the game: key presses, timings and where you walk, plus any answers you type at the end.</li>
-            <li>It does <b>not</b> record your name, email, voice, camera or location.</li>
-            <li>Results are stored anonymously and used only for this project.</li>
-            <li>Taking part is voluntary. You can stop at any time by closing the page.</li>
-          </ul>
-          <p class="kbnote" id="kbNote" hidden>This test needs a computer with a keyboard. It won’t work on a phone or tablet.</p>
-        </div>
+        <p class="story"><span>A 3-minute test for a UAL design</span><span>research project at LCC.</span></p>
+        <p class="story"><span>It records what you do in the game</span><span>and any answers you type at the end.</span></p>
+        <p class="story"><span>It does <b>not</b> record your name, email,</span><span>voice, camera or location.</span></p>
+        <p class="story"><span><b>Anonymous</b> and <b>voluntary</b>: you can stop</span><span>at any time by closing the page.</span></p>
+        <p class="story kbnote" id="kbNote" hidden><span>This test needs a computer with a keyboard.</span></p>
         <button id="agreeBtn" type="button">I agree, continue</button>
       </div>
       <div class="welcome" id="familiar" hidden>
@@ -216,12 +211,14 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
       <div class="welcome" id="intro1" hidden>
         <h2>Welcome to London</h2>
         <p class="story"><span>Imagine you are a <b>first time visitor</b></span><span>arriving at <b>Liverpool Street Station</b></span><span>after taking the Tube from the airport…</span></p>
-        <button id="continueBtn" type="button" class="textbtn">Press <span class="key">Space</span> to continue →</button>
+        <button id="continueBtn" type="button" class="textbtn reveal">Press <span class="key">Space</span> to continue →</button>
       </div>
       <div class="welcome" id="intro2" hidden>
         <h2>Welcome to London</h2>
-        <p class="story"><span>You need to take a bus to your hotel</span><span>– <b>Hyde London City</b></span></p>
+        <div class="slot">
+        <p class="story hotel" id="hotel"><span>You need to take a bus to your hotel</span><span>– <b>Hyde London City</b></span></p>
         <p class="story imagine reveal" id="imagine"><span>Please imagine how you would</span><span>take a bus in real life</span></p>
+        </div>
         <button id="startBtn" type="button" class="reveal">Press Space to start</button>
         <button id="backBtn" type="button" class="backbtn" aria-label="Back to the previous card">←</button>
       </div>
@@ -334,15 +331,26 @@ function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;toast
 let revealTimers=[];
 function clearReveal(){revealTimers.forEach(clearTimeout);revealTimers=[];}
 function canStart(){return $('startBtn').classList.contains('shown');}
-function nextIntro(){
-  $('intro1').hidden=true;$('intro2').hidden=false;clearReveal();
-  const im=$('imagine'), sb=$('startBtn');
-  if(S.introSeen){im.classList.add('shown');sb.classList.add('shown');return;}
-  im.classList.remove('shown');sb.classList.remove('shown');
-  revealTimers.push(setTimeout(()=>im.classList.add('shown'),3000));
-  revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},13000));
+// timed reveals: "continue" 3 s after the first card; on the second card the prompt
+// appears after 3 s (hotel line slides up to make room), then the start button 5 s later
+function showIntro1(){
+  clearReveal(); showCard('intro1');
+  const c=$('continueBtn');
+  if(S.intro1Seen){c.classList.add('shown');return;}
+  c.classList.remove('shown');
+  revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},3000));
 }
-function prevIntro(){clearReveal();$('intro2').hidden=true;$('intro1').hidden=false;}
+function canContinue(){return $('continueBtn').classList.contains('shown');}
+function nextIntro(){
+  if(!canContinue())return;
+  clearReveal(); showCard('intro2');
+  const im=$('imagine'), sb=$('startBtn'), ho=$('hotel');
+  if(S.introSeen){ho.classList.add('up');im.classList.add('shown');sb.classList.add('shown');return;}
+  ho.classList.remove('up');im.classList.remove('shown');sb.classList.remove('shown');
+  revealTimers.push(setTimeout(()=>{ho.classList.add('up');im.classList.add('shown');},3000));
+  revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},8000));
+}
+function prevIntro(){showIntro1();}
 function start(){if(!S||S.running||S.ended)return;S.running=true;$('startOverlay').hidden=true;stage.focus();log('Session started','version '+S.version+', '+MODE+', '+S.npcs.length+' bystanders, London buses: '+(S.familiarity||'not answered'));}
 function end(result){
   if(!S||S.ended)return;
@@ -635,7 +643,7 @@ const touchOnly=matchMedia('(hover: none) and (pointer: coarse)').matches;
 if(touchOnly)$('kbNote').hidden=false;
 function showCard(id){['consent','familiar','intro1','intro2'].forEach(k=>$(k).hidden=k!==id);}
 $('agreeBtn').addEventListener('click',e=>{e.currentTarget.blur();S.consented=true;showCard('familiar');});
-document.querySelectorAll('[data-fam]').forEach(b=>b.addEventListener('click',e=>{e.currentTarget.blur();S.familiarity=b.dataset.fam;showCard('intro1');}));
+document.querySelectorAll('[data-fam]').forEach(b=>b.addEventListener('click',e=>{e.currentTarget.blur();S.familiarity=b.dataset.fam;showIntro1();}));
 newSession(); requestAnimationFrame(frame);
 }
 </script>
