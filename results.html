@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Request Stop · Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<script src="vendor/supabase-2.118.0.js"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F1F1EE,#141517);--surface:light-dark(#FFFFFF,#1C1D20);--sunk:light-dark(#F6F6F3,#17181A);
+  --fg:light-dark(#1B1B1D,#ECECEA);--muted:light-dark(#5F6166,#A0A2A7);--line:light-dark(#DADAD5,#303237);
+  --accent:light-dark(#1E8FD8,#4FAEEA);--accent-ink:light-dark(#FFFFFF,#0D1114);--busred:light-dark(#D8262C,#EF5157);
+  --ok:light-dark(#1E7A4C,#4CC08A);--warn:light-dark(#A35B00,#E5A04B);
+  --head:Baskerville,"Baskerville Old Face","Libre Baskerville",Georgia,serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(16px,4vw) 56px;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:12px;color:var(--muted)}
+h1{font-family:var(--head);font-weight:700;font-size:38px;line-height:1;margin:0}
+h2{font-family:var(--head);font-weight:700;font-size:22px;margin:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,a.btn{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center}
+button.primary,a.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.small{font-size:13px;padding:4px 10px;min-height:32px;font-weight:500}
+button.danger{color:var(--busred);border-color:var(--busred)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=email]{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:min(320px,100%)}
+.status{font-size:13px;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:13px}
+.linkbox{font-family:var(--mono);font-size:13px;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:7px 10px;user-select:all;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.stat .v{font-family:var(--mono);font-size:22px}
+.stat .k{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--sunk)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+tr.detail td{white-space:normal;background:var(--sunk)}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+@media (max-width:760px){.detail-grid{grid-template-columns:1fr}}
+.detail h3{font-size:13px;margin:0 0 6px;color:var(--muted)}
+.detail p{margin:0 0 10px}
+.log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-family:var(--mono);font-size:12px}
+.log li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:3px 0;border-top:1px solid var(--line)}
+.log .t{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Making as Enquiry · London bus simulation</div>
+    <h1>Request Stop · Results</h1>
+  </header>
+
+  <section class="panel" id="login" hidden>
+    <h2>Log in</h2>
+    <p class="status">Results are private. Enter your email and click the link Supabase sends you.</p>
+    <form class="row" id="loginForm">
+      <label for="email" class="status">Email</label>
+      <input type="email" id="email" required autocomplete="email">
+      <button type="submit" class="primary" id="sendLink">Send login link</button>
+    </form>
+    <p class="status" id="loginNote"></p>
+  </section>
+
+  <section class="panel" id="links">
+    <h2>Run a test</h2>
+    <div class="row">
+      <a class="btn primary" href="index.html?mode=in-person" target="_blank" rel="noopener">Start an in-person session</a>
+      <a class="btn" href="index.html?mode=in-person&amp;practice" target="_blank" rel="noopener">Practice run (not saved)</a>
+    </div>
+    <p class="status">Link to send remote testers (no account needed):</p>
+    <div class="row"><span class="linkbox" id="testerLink"></span><button type="button" class="small" id="copyLink">Copy</button></div>
+  </section>
+
+  <section class="panel" id="board" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h2>Sessions</h2>
+      <div class="row">
+        <span class="status" id="status"></span>
+        <button type="button" class="small" id="refresh">Refresh</button>
+        <button type="button" class="small" id="csv">Download CSV</button>
+        <button type="button" class="small" id="logout">Log out</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>When</th><th>Tester</th><th>Where</th><th>London buses</th><th>Result</th><th class="num">Time (s)</th><th class="num">Buses passed</th><th class="num">First hand (s)</th><th class="num">Hand away</th><th class="num">Sign opened</th><th class="num">Bumps</th><th></th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="13" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="status" id="setupNote" hidden>The database isn’t connected yet: add your Supabase URL and key to <code>config.js</code>.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const testerUrl=new URL('index.html',location.href).href;
+$('testerLink').textContent=testerUrl;
+$('copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(testerUrl);$('copyLink').textContent='Copied';}catch(e){}});
+const cfg=window.RS_CONFIG||{};
+if(!window.supabase||!cfg.url||!cfg.key){$('setupNote').hidden=false;}
+else{
+const sb=supabase.createClient(cfg.url,cfg.key);
+let rows=[], open=null, pendingDelete=null;
+const f1=v=>v==null?'–':String(Math.round(v*10)/10);
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+async function load(){
+  $('status').textContent='Loading…';
+  const {data,error}=await sb.from('sessions').select('*').order('created_at',{ascending:false}).limit(1000);
+  if(error){$('status').textContent='Couldn’t load sessions ('+error.message+')';return;}
+  rows=data||[]; $('status').textContent=rows.length+' session'+(rows.length===1?'':'s'); render();
+}
+function render(){
+  const n=rows.length, good=rows.filter(r=>r.success);
+  const stats=[[n?good.length+' / '+n:'–','Got on the bus'],[f1(median(good.map(r=>+r.total_time_s))),'Median time to board (s)'],
+    [f1(avg(rows.map(r=>r.buses_passed||0))),'Avg. buses that passed'],[f1(median(rows.filter(r=>r.first_hand_raise_s!=null).map(r=>+r.first_hand_raise_s))),'Median first hand raise (s)'],
+    [n?rows.filter(r=>r.sign_opens>0).length+' / '+n:'–','Opened the stop sign'],[n?rows.filter(r=>r.hand_raises_away>0).length+' / '+n:'–','Raised a hand away from the stop'],
+    [n?rows.filter(r=>r.source==='remote').length+' / '+n:'–','Remote sessions']];
+  const st=$('stats');st.innerHTML='';
+  stats.forEach(([v,k])=>{const d=el('div','stat');d.append(el('span','v',v),el('span','k',k));st.appendChild(d);});
+  const tb=$('rows');tb.innerHTML='';
+  if(!n){tb.innerHTML='<tr><td colspan="13" class="empty">No sessions yet. Run one above, or send the tester link.</td></tr>';return;}
+  for(const r of rows){
+    const tr=el('tr');
+    const when=new Date(r.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const res=el('span','pill'+(r.success?' ok':''),r.result);
+    const cells=[when,r.tester,r.source,r.bus_familiarity||'–',res,f1(r.total_time_s),r.buses_passed,r.first_hand_raise_s==null?'never':f1(r.first_hand_raise_s),r.hand_raises_away,r.sign_opens,r.bumps];
+    cells.forEach((c,i)=>{const td=el('td',i>=5?'num':null);if(c instanceof Node)td.appendChild(c);else td.textContent=c==null?'':c;tr.appendChild(td);});
+    const tdM=el('td');const more=el('button','small',open===r.id?'Hide':'Details');more.type='button';
+    more.addEventListener('click',()=>{open=open===r.id?null:r.id;render();});tdM.appendChild(more);tr.appendChild(tdM);
+    const tdD=el('td');const del=el('button','small'+(pendingDelete===r.id?' danger':''),pendingDelete===r.id?'Confirm delete':'Delete');del.type='button';
+    del.addEventListener('click',async()=>{
+      if(pendingDelete!==r.id){pendingDelete=r.id;render();return;}
+      pendingDelete=null;const {error}=await sb.from('sessions').delete().eq('id',r.id);
+      if(error){$('status').textContent='Couldn’t delete ('+error.message+')';}else{rows=rows.filter(x=>x.id!==r.id);render();}
+    });
+    tdD.appendChild(del);tr.appendChild(tdD);tb.appendChild(tr);
+    if(open===r.id){
+      const dr=el('tr','detail');const td=el('td');td.colSpan=13;
+      const g=el('div','detail-grid');
+      const left=el('div');
+      left.append(el('h3',null,'What made you raise your hand, or not?'),el('p',null,r.answer_hand||'(no answer)'),
+        el('h3',null,'Did you read the sign? Why or why not?'),el('p',null,r.answer_sign||'(no answer)'),
+        el('h3',null,'Other'),el('p','mono','Door: '+(r.door||'-')+' · hand raises: '+r.hand_raises+' · sign read for '+f1(r.sign_time_s)+' s · bystanders: '+r.bystanders+' · build '+r.sim_version+' · version '+r.version));
+      const right=el('div');right.appendChild(el('h3',null,'Session log'));
+      const ul=el('ul','log');(r.log||[]).forEach(e=>{const li=el('li');li.append(el('span','t',typeof e.t==='number'?e.t.toFixed(1):e.t),el('span',null,e.event+(e.detail?' · '+e.detail:'')));ul.appendChild(li);});
+      right.appendChild(ul);g.append(left,right);td.appendChild(g);dr.appendChild(td);tb.appendChild(dr);
+    }
+  }
+}
+const q=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+$('csv').addEventListener('click',()=>{
+  const cols=['created_at','tester','source','bus_familiarity','version','sim_version','result','success','total_time_s','buses_passed','hand_raises','hand_raises_away','first_hand_raise_s','sign_opens','sign_time_s','door','bumps','bystanders','answer_hand','answer_sign'];
+  const L=[cols.join(',')];rows.forEach(r=>L.push(cols.map(c=>q(r[c])).join(',')));
+  const E=['tester,time_s,event,detail'];rows.forEach(r=>(r.log||[]).forEach(e=>E.push([r.tester,e.t,e.event,e.detail].map(q).join(','))));
+  const day=new Date().toISOString().slice(0,10);
+  download('request-stop-sessions-'+day+'.csv',L.join('\n'));
+  setTimeout(()=>download('request-stop-events-'+day+'.csv',E.join('\n')),400);
+});
+$('refresh').addEventListener('click',load);
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload();});
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('sendLink').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:location.href.split('#')[0]}});
+  $('loginNote').textContent=error?'Couldn’t send the link ('+error.message+')':'Check your inbox for the login link.';$('sendLink').disabled=false;
+});
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){$('login').hidden=true;$('board').hidden=false;load();}
+  else{$('login').hidden=false;$('board').hidden=true;}
+}
+sb.auth.onAuthStateChange(()=>boot());
+boot();
+}
+}
+</script>
+</body>
+</html>
