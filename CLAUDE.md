@@ -12,7 +12,11 @@ Louisa's project for **Making as Enquiry: Experimenting & Iterating** (BA User E
 
 - Write in **British English** (colour, organise, centre, programme).
 - Be clear and plain. Louisa is a designer, not a developer: explain code changes in design terms.
-- **Version A of the simulation is frozen** (it's the research baseline). Don't change its gameplay, timings, layout or wording unless Louisa explicitly asks. New ideas go into a new version (B, C…) behind a URL option.
+- **Versions:**
+  - Letters (A, B…) are different designs that get compared in testing.
+  - Numbers (A 1.0, A 1.1…) are updates to the same design.
+  - Before changing the game, follow the steps in `docs/versions.md`: snapshot the current build into `archive/`, raise `SIM` in `index.html`, add it to `BUILDS` in `results.html`, and log the change.
+  - Never edit anything inside `archive/`.
 - Use Louisa's own artwork in `assets/`. Never redraw her characters or art.
 - Headings use Baskerville bold (`Libre Baskerville` fallback); body text is Inter.
 - Never put personal data (names, emails) in the public repo. Her login email lives only in her own copy of the database script.
@@ -28,6 +32,7 @@ Louisa's project for **Making as Enquiry: Experimenting & Iterating** (BA User E
 | `docs/05-simulation.md` | How the simulation works, its data, and the "prototype → research" story |
 | `docs/06-process-book-plan.md` | Process book structure, references, patterns and principles |
 | `docs/07-claude-code-sessions.md` | Suggested separate work sessions, with starter prompts |
+| `docs/versions.md` | Version log and the steps for saving each build |
 
 ## Repo map
 
@@ -35,6 +40,7 @@ Louisa's project for **Making as Enquiry: Experimenting & Iterating** (BA User E
   - `?mode=in-person` adds facilitator controls.
   - `&practice` saves nothing.
 - `results.html`: Louisa's private results page (email login link through Supabase).
+- `archive/`: playable snapshots of earlier builds (e.g. `archive/A-1.0/`). Never edit these.
 - `config.js`: Supabase project URL and publishable key. These are safe to be public.
 - `supabase/setup.sql`: database tables, security rules and functions. `OWNER_EMAIL` is a placeholder here.
 - `supabase/analysis.sql`: example analysis queries.

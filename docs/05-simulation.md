@@ -2,7 +2,7 @@
 
 ## What it is now
 
-A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. **Version A is the research baseline: frozen.** It shows the street as it is today (the real stop sign, no extra help) and records how testers cope.
+A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. **Version A is the research baseline.** It's still being improved as numbered builds (A 1.0, A 1.1…), each saved as a playable snapshot; see `docs/versions.md`. It shows the street as it is today (the real stop sign, no extra help) and records how testers cope.
 
 ## Tester flow (`index.html`)
 

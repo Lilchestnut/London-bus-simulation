@@ -8,7 +8,7 @@ Each round uses a **different method or fidelity**, so the portfolio shows a bro
 
 | Round | Method | What it tests |
 |---|---|---|
-| 0 · Baseline | Coded simulation, Version A (done; frozen) | How people cope today with no help: the research evidence |
+| 0 · Baseline | Coded simulation, Version A (numbered builds; see docs/versions.md) | How people cope today with no help: the research evidence |
 | 1 · Divergent concepts | Paper or quick sketches | Three directions side by side (below). 3–5 quick tests, then pick one. |
 | 2 · Structure | Clickable wireframes in Figma (grey boxes) | Flow, timing and wording. Ideally tested on a walk to a real stop. |
 | 3 · Material exploration (optional, small) | A printed sticker or card on a bus stop post with a QR code into the app guidance | Can the real stop point people to the guidance? |

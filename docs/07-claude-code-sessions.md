@@ -6,8 +6,11 @@ Writing work (insights, process book text) can happen in Claude Code too, as Mar
 
 ---
 
+### 0 · Adding features to the base game
+> Read docs/versions.md and docs/05-simulation.md. I want to add [feature] to the base simulation. Follow the version steps in docs/versions.md (snapshot first, raise the build number, log the change), then build it, test it in Playwright and push.
+
 ### 1 · Baseline testing and results
-> Read docs/05-simulation.md. Version A is frozen. Help me run and analyse baseline sessions: check the live site and results page work, then once I have sessions, use supabase/analysis.sql to summarise what testers did. Write the findings to docs/08-baseline-findings.md.
+> Read docs/05-simulation.md and docs/versions.md. Only compare sessions from the same build. Help me run and analyse baseline sessions: check the live site and results page work, then once I have sessions, use supabase/analysis.sql to summarise what testers did. Write the findings to docs/08-baseline-findings.md.
 
 ### 2 · Insights and How Might We
 > Read docs/02-research.md and docs/03-insights-and-hmw.md. Help me refine the insights using my baseline findings (docs/08-baseline-findings.md if it exists) and choose one opportunity to design for. Update docs/03-insights-and-hmw.md.
