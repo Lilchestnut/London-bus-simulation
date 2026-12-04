@@ -35,7 +35,9 @@ Only compare test results from the same build. A session saved on A 1.0 and one 
 - **Changes to the tutorial:**
   - The actions bar shows from the first frame, so testers can read the keys and try them before opening the sign.
   - The black frame is gone: the tutorial is a plain white screen. When the sign opens, the grey cover reaches the screen edges.
-- **The street game** is unchanged from A 1.1.
+- **Changes to the street:**
+  - The task bar now has the row of action keys underneath "Your task" (Louisa's actions drawing, without the "Actions" label). The visitor stops just above the taller bar.
+- **Yell** now lasts while key 2 is held and disappears when it's released (it showed for about a second before). The log records how long each yell lasted.
 - **Testers on this build:** none yet.
 
 ## A 1.2 · 4 Dec 2026 · build 6

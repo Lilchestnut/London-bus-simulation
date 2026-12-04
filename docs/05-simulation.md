@@ -20,7 +20,7 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
    - Testers walk around and try the actions. Nothing here is scored.
    - Near the sign, the blue "i" appears. Space opens it: a grey cover tints the screen, and a white board says "Press Space to start simulation". The actions bar stays visible.
    - Space again starts the street. Esc closes the sign again.
-6. **Game:** the task bar reads "Your task · Take the bus to your hotel". The actions bar is not shown on the street; testers remember (or rediscover) the keys from the tutorial.
+6. **Game:** the task bar reads "Your task · Take the bus to your hotel". From A 1.3, the row of action keys from the tutorial sits underneath (without the "Actions" label), so testers don't need to remember them. The visitor can't walk below the bar.
 7. **End:**
    - The title is "You got on the bus" or "Session ended".
    - Two optional questions follow: what made you raise your hand (or not)? Did you read the sign, and why?
@@ -36,7 +36,7 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
 - **Stop sign:** a blue "i" icon appears near the post (within 230 px). Space opens Louisa's sign panel over a darkened street; Space or Esc closes it.
 - **Actions (from A 1.1):** several actions, so the hint doesn't give the answer away. Only Wave can stop a bus.
   - **1 Jump:** a small hop.
-  - **2 Yell:** yell marks appear beside her head, on the side she faces, for about a second.
+  - **2 Yell:** yell marks appear beside her head, on the side she faces, while the key is held (from A 1.3; before that they showed for about a second).
   - **3 Wave:** hold to keep the hand up (Louisa's wave_v2 drawing).
   - **4 Squat:** hold to stay down. She can't walk while squatting.
   - **Space:** opens the stop sign when she's near the post. Pressed anywhere else, it does nothing (but it's logged).
