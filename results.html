@@ -121,7 +121,7 @@ else{
 const sb=supabase.createClient(cfg.url,cfg.key);
 let rows=[], open=null, pendingDelete=null;
 // build number saved with each session → version label shown in the table (add a line for each new build)
-const BUILDS={4:'1.0'};
+const BUILDS={4:'1.0',5:'1.1'};
 const buildLabel=r=>(r.version||'?')+' '+(BUILDS[r.sim_version]||('build '+r.sim_version));
 const f1=v=>v==null?'–':String(Math.round(v*10)/10);
 const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};

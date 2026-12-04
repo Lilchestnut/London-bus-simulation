@@ -114,7 +114,7 @@ body:not(.facilitator) .fac{display:none!important}
 .tubeline.done .tb-tube{transform:translateX(100%)}
 @keyframes tubeIn{from{transform:translateX(-250%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.tubeline.go .tb-tube{animation-duration:.01s}}
-#startOverlay #intro1 .textbtn{margin-top:30px}
+#startOverlay #intro1 .textbtn,#startOverlay #intro2 .textbtn{margin-top:30px}
 #startOverlay .welcome .imagine{margin-top:22px}
 .slot{display:flex;flex-direction:column;align-items:center}
 .hotel{transition:transform 1.2s ease-in-out;transform:translateY(calc(100% + 22px))}
@@ -195,7 +195,7 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
 </head>
 <body>
 <div class="testview" id="testView">
-  <div class="stage" id="stage" tabindex="0" aria-label="Street simulation. Arrow keys walk, Space raises your hand or reads the sign.">
+  <div class="stage" id="stage" tabindex="0" aria-label="Street simulation. Arrow keys walk. Keys 1 to 4 jump, yell, wave and squat. Space opens or interacts.">
     <canvas id="cv"></canvas>
     <div class="hud" id="hud">
       <div class="task"><h2>Your task</h2><p>Take the bus to your hotel</p></div>
@@ -237,7 +237,7 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
         <p class="story hotel" id="hotel"><span>You need to take a bus to your hotel</span><span>– <b>Hyde London City</b></span></p>
         <p class="story imagine reveal" id="imagine"><span>Please imagine how you would</span><span>take a bus in real life</span></p>
         </div>
-        <button id="startBtn" type="button" class="reveal">Press Space to start</button>
+        <button id="startBtn" type="button" class="textbtn reveal">Press <span class="key">Space</span> to continue →</button>
         <button id="backBtn" type="button" class="backbtn" aria-label="Back to the previous card">←</button>
       </div>
     </div>
@@ -301,7 +301,12 @@ const PLAYER_MAX_Y=1420; // keeps the visitor above the task bar
 const CAR_X=830;
 const GAPS=[5,9,10,9,11,9,10,10];
 const ART={street:'assets/street.png',shelter:'assets/shelter.png',post:'assets/post.png',icon:'assets/info-icon.png',panel:'assets/info-panel.png',
-  bus:'assets/bus.png',busOpen:'assets/bus-open.png',car:'assets/car.png',visitor:'assets/visitor.png',wave:'assets/visitor-wave.png',luggage:'assets/luggage.png',alert:'assets/alert.png'};
+  bus:'assets/bus.png',busOpen:'assets/bus-open.png',car:'assets/car.png',luggage:'assets/luggage.png',alert:'assets/alert.png',
+  // the visitor and her actions (A 1.1): every drawing shares one 112 × 112 frame, so they line up
+  visitor:'assets/visitor-v2.png',wave:'assets/wave-v2.png',squat:'assets/squat.png',yell:'assets/yell.png',shove1:'assets/shove-1.png',shove2:'assets/shove-2.png',
+  // tutorial room (positions are where each piece sits in Louisa's tutorial drawing, 1500 × 2000)
+  tBg:'assets/tutorial-bg.png',tFrame:'assets/tutorial-frame.png',tSign:'assets/tutorial-sign.png',tIcon:'assets/tutorial-icon.png',
+  tText:'assets/tutorial-text.png',tBar:'assets/tutorial-actions-bar.png',tActions:'assets/tutorial-actions.png'};
 const img={}; for(const k in ART){const i=new Image();i.src=ART[k];img[k]=i;}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 let greyPerson=null;
@@ -311,7 +316,21 @@ function getGrey(){
   const g=c.getContext('2d');g.drawImage(img.visitor,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#4A4A4D';g.fillRect(0,0,c.width,c.height);
   return greyPerson=c;
 }
-function drawPerson(o){const gp=getGrey();if(!gp)return;ctx.save();ctx.translate(o.x,o.y-51.5);if(o.facing<0)ctx.scale(-1,1);ctx.drawImage(gp,-20.5,0);ctx.restore();}
+// where the visitor stands inside the 112 × 112 frame: centre of the body, and the soles of the feet
+const SPR_CX=55.9, SPR_FEET=109.1;
+// draws a visitor-frame drawing with its feet at (x, feetY), mirrored when facing left
+function drawSprite(i,x,feetY,facing){
+  if(!(i instanceof HTMLCanvasElement)&&!ok(i))return;
+  ctx.save();ctx.translate(x,feetY);if(facing<0)ctx.scale(-1,1);ctx.drawImage(i,-SPR_CX,-SPR_FEET);ctx.restore();
+}
+function drawPerson(o){
+  const gp=getGrey();if(!gp)return;
+  const feet=o.y+51.5;
+  if(o.fall==null){drawSprite(gp,o.x,feet,o.facing);return;}
+  // shoved: tips over sideways (away from the visitor) and stays lying on the pavement
+  const a=Math.min(1,o.fall/.35), ease=1-Math.pow(1-a,3);
+  ctx.save();ctx.translate(o.x,feet);ctx.rotate(o.fallDir*ease*Math.PI/2);drawSprite(gp,0,0,o.facing);ctx.restore();
+}
 
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d'), stage=document.getElementById('stage');
 const $=id=>document.getElementById(id);
@@ -320,14 +339,15 @@ function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round
 resize(); window.addEventListener('resize',resize);
 
 const VLABEL={A:'Stop sign info'};
-const SIM=4; // this build's sessions; earlier builds are shown as (old)
+const SIM=5; // this build's sessions; earlier builds are shown as (old)
 let S=null; const keys={};
 function newSession(){
   const v='A', practice=PRACTICE;
   S={version:v,tester:practice?'Practice':'(assigned on save)',practice,running:false,ended:false,t:0,
      player:{x:235,y:1250,facing:1},lug:{x:206,y:1280},waving:false,waveStart:0,alarm:0,infoOpen:false,infoOpenedAt:0,
+     act:newActs(),tut:null,
      buses:[],cars:[],nextBus:3.5,gapIdx:0,nextCar:1,busId:0,log:[],
-     m:{busesPassed:0,waves:0,wavesAway:0,firstWave:null,infoOpens:0,infoTime:0,door:'-',bumps:0,result:'Not finished'},npcs:makePeople()};
+     m:{busesPassed:0,waves:0,wavesAway:0,firstWave:null,infoOpens:0,infoTime:0,door:'-',bumps:0,jumps:0,yells:0,squats:0,shoves:0,knockedOver:0,tutorialTime:null,result:'Not finished'},npcs:makePeople()};
   clearReveal(); showCard('consent'); $('questions').hidden=false; $('thanks').hidden=true; $('q1').value=''; $('q2').value='';
   const sb2=$('submitBtn'); sb2.disabled=false; sb2.textContent='Submit';
   $('startOverlay').hidden=false; $('endOverlay').hidden=true; $('toast').hidden=true;
@@ -372,16 +392,42 @@ function nextIntro(){
   revealTimers.push(setTimeout(()=>{sb.classList.add('shown');S.introSeen=true;},6500));
 }
 function prevIntro(){showIntro1();}
-function start(){if(!S||S.running||S.ended)return;S.running=true;$('startOverlay').hidden=true;stage.focus();log('Session started','version '+S.version+', '+MODE+', '+S.npcs.length+' bystanders, London buses: '+(S.familiarity||'not answered'));}
+/* tutorial room: a practice space between the welcome cards and the street.
+   The tester walks, tries the actions, then opens the sign and presses Space to start. */
+const TUT={x:215,y:244,w:961,h:1522};                 // the framed area of the drawing that fills the screen
+const TUT_START={x:426.5,y:1195.5};
+const TUT_SIGN={x:1000,y:720};
+const TUT_SIZE=93/103;                                // the visitor is drawn a little smaller in the tutorial drawing
+const tutNearSign=p=>Math.hypot(p.x-TUT_SIGN.x,p.y-TUT_SIGN.y)<220;
+const tutHitsSign=(x,y)=>x+15>955&&x-15<1045&&y+46>705&&y+46<770;
+function startTutorial(){
+  if(!S||S.running||S.ended||S.tut)return;
+  clearReveal(); $('startOverlay').hidden=true; stage.focus();
+  S.act=newActs();
+  S.tut={p:{x:TUT_START.x,y:TUT_START.y,facing:1},t:0,open:false,opened:0,tried:{}};
+}
+function start(){
+  if(!S||S.running||S.ended)return;
+  const T=S.tut; S.tut=null; S.act=newActs(); for(const k in keys)keys[k]=false;
+  S.running=true;$('startOverlay').hidden=true;stage.focus();
+  log('Session started','version '+S.version+', '+MODE+', '+S.npcs.length+' bystanders, London buses: '+(S.familiarity||'not answered'));
+  if(T){
+    S.m.tutorialTime=T.t;
+    const tried=Object.entries(T.tried).map(([k,n])=>k+' ×'+n).join(', ')||'no actions';
+    log('Tutorial finished',T.t.toFixed(1)+' s, tried: '+tried);
+  }
+}
 function end(result){
   if(!S||S.ended)return;
-  if(S.infoOpen)closeInfo(); if(S.waving)stopWave();
+  if(S.infoOpen)closeInfo(); if(S.waving)stopWave(); S.act.squat=false;
   S.m.result=result||S.m.result; log('Session ended',S.m.result); S.ended=true; S.running=false;
   showSummary(); saveSession();
 }
 function summaryRows(){
   const m=S.m, rows=[['Result',m.result],['Total time',S.t.toFixed(1)+' s'],['Buses that passed without stopping',m.busesPassed],
-    ['Hand raised (times)',m.waves],['Hand raised away from the stop',m.wavesAway],['First hand raise',m.firstWave==null?'never':m.firstWave.toFixed(1)+' s'],['Bumped into people',m.bumps],['Boarding door',m.door]];
+    ['Hand raised (times)',m.waves],['Hand raised away from the stop',m.wavesAway],['First hand raise',m.firstWave==null?'never':m.firstWave.toFixed(1)+' s'],['Bumped into people',m.bumps],['Boarding door',m.door],
+    ['Jumps',m.jumps],['Yells',m.yells],['Squats',m.squats],['Pushes (hidden key P)',m.shoves],['People knocked over',m.knockedOver],
+    ['Time in the tutorial',m.tutorialTime==null?'-':m.tutorialTime.toFixed(1)+' s']];
   rows.splice(6,0,['Stop sign opened',m.infoOpens],['Time reading the sign',m.infoTime.toFixed(1)+' s']);
   return rows;
 }
@@ -434,7 +480,7 @@ const touches=(ax,ay,o)=>Math.hypot(ax-o.x,(ay+12)-(o.y+12))<NPC_R*2;
 function bumpPeople(nx,ny,dt){
   let hit=false;
   for(const o of S.npcs){
-    if(!touches(nx,ny,o))continue;
+    if(o.fall!=null||!touches(nx,ny,o))continue;
     hit=true;
     const dx=o.x-nx, dy=o.y-ny, d=Math.hypot(dx,dy)||1;
     let qx=o.x+dx/d*60*dt, qy=o.y+dy/d*60*dt;
@@ -471,6 +517,42 @@ function startWave(){
 }
 function stopWave(){S.waving=false;log('Lowered hand','held '+(S.t-S.waveStart).toFixed(1)+' s');}
 
+/* the action keys (A 1.1). 1 jump, 2 yell, 3 wave (hold), 4 squat (hold), P push (hidden: not shown anywhere).
+   Only a wave inside the waving area stops a bus; the others are there so the answer isn't given away. */
+const JUMP_T=.45, JUMP_H=24, YELL_T=1.1, SHOVE_T=.42, SHOVE_HIT=.14;
+function newActs(){return {jump:-9,yell:-9,shove:-9,squat:false,wave:false};}
+const ACTION_KEYS={'1':'jump','2':'yell','3':'wave','4':'squat','p':'push','P':'push'};
+function actionName(e){return ACTION_KEYS[e.key]||({Digit1:'jump',Digit2:'yell',Digit3:'wave',Digit4:'squat',KeyP:'push'})[e.code]||null;}
+function pushing(A,now){return now-A.shove<SHOVE_T;}
+function doAction(name,inTut){
+  const A=S.act, now=inTut?S.tut.t:S.t;
+  if(inTut&&S.tut.open)return;
+  if(!inTut&&S.infoOpen)return;
+  if(pushing(A,now))return;
+  if(inTut&&name!=='push')S.tut.tried[name]=(S.tut.tried[name]||0)+1;
+  if(name==='jump'){if(A.squat||now-A.jump<JUMP_T)return;A.jump=now;if(!inTut){S.m.jumps++;log('Jumped',inStopZone(S.player)?'in the waving area':'');}}
+  else if(name==='yell'){A.yell=now;if(!inTut){S.m.yells++;log('Yelled',S.buses.some(b=>b.state==='approach')?'bus approaching':'');}}
+  else if(name==='squat'){if(A.squat||A.wave)return;A.squat=true;A.squatStart=now;if(!inTut){S.m.squats++;log('Squatted');}}
+  else if(name==='wave'){if(A.squat||A.wave)return;A.wave=true;if(!inTut)startWave();}
+  else if(name==='push'){
+    if(A.squat||A.wave)return;
+    A.shove=now;
+    if(inTut)return;
+    S.m.shoves++;
+    // anyone standing just in front of the visitor, on the side she faces
+    const p=S.player, f=p.facing;
+    const t=S.npcs.filter(o=>o.fall==null&&(o.x-p.x)*f>0&&(o.x-p.x)*f<80&&Math.abs(o.y-p.y)<45)
+                  .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
+    if(t){t.pushAt=S.t+SHOVE_HIT;t.pushDir=f;}
+    log('Pushed',t?'a bystander fell over':'nobody there');
+  }
+}
+function endAction(name,inTut){
+  const A=S.act;
+  if(name==='wave'&&A.wave){A.wave=false;if(!inTut&&S.waving)stopWave();}
+  if(name==='squat'&&A.squat){A.squat=false;if(!inTut)log('Stood up','squatted '+(S.t-A.squatStart).toFixed(1)+' s');}
+}
+
 window.addEventListener('keydown',e=>{
   const tag=(e.target&&e.target.tagName)||'';
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
@@ -478,24 +560,42 @@ window.addEventListener('keydown',e=>{
     const on1=!$('intro1').hidden, on2=!$('intro2').hidden;
     if(on1&&(e.key===' '||e.key==='ArrowRight')){e.preventDefault();if(!e.repeat)nextIntro();return;}
     if(on2&&e.key==='ArrowLeft'){e.preventDefault();prevIntro();return;}
-    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat&&canStart())start();return;}
+    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat&&canStart())startTutorial();return;}
+    return;
+  }
+  const k=e.key, act=actionName(e);
+  if(S&&S.tut&&!S.running){
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
+    if(k===' '){
+      if(e.repeat)return;
+      if(S.tut.open){start();return;}
+      if(tutNearSign(S.tut.p)){S.tut.open=true;S.tut.opened++;endAction('wave',true);endAction('squat',true);}
+      return;
+    }
+    if(k==='Escape'&&S.tut.open){S.tut.open=false;return;}
+    if(act){if(!e.repeat)doAction(act,true);return;}
+    keys[k]=true;
     return;
   }
   if(!S||!S.running)return;
-  const k=e.key;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
   if(k==='Escape'&&S.infoOpen){closeInfo();return;}
   if(k===' '){
     if(e.repeat)return;
     if(S.infoOpen){closeInfo();return;}
-    if(nearPost(S.player)&&!S.waving){openInfo();return;}
-    if(!S.waving)startWave();
+    if(nearPost(S.player)){endAction('wave');endAction('squat');openInfo();return;}
+    log('Pressed Space','away from the sign');
     return;
   }
+  if(act){if(!e.repeat)doAction(act,false);return;}
   keys[k]=true;
 });
-window.addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' '&&S&&S.running&&S.waving)stopWave();});
-window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(S&&S.running&&S.waving)stopWave();});
+window.addEventListener('keyup',e=>{
+  keys[e.key]=false;
+  const act=actionName(e);
+  if(act&&S&&(S.running||S.tut))endAction(act,!S.running);
+});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(S&&(S.running||S.tut)){endAction('wave',!S.running);endAction('squat',!S.running);}});
 stage.addEventListener('mousedown',()=>stage.focus());
 
 function spawnBus(){
@@ -509,16 +609,31 @@ function spawnCar(){
   S.cars.push({y:-320,v:300+Math.random()*160});S.nextCar=S.t+1.4+Math.random()*2.6;
 }
 
+const WALK=283;
+function updateTutorial(dt){
+  const T=S.tut, p=T.p; T.t+=dt;
+  if(T.open||S.act.squat||pushing(S.act,T.t))return;
+  let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+  if(dx||dy){const n=Math.hypot(dx,dy);dx/=n;dy/=n;}
+  if(dx!==0)p.facing=dx>0?1:-1;
+  // stay on the grey floor, above the actions bar
+  const nx=Math.max(262,Math.min(1128,p.x+dx*WALK*dt)); if(!tutHitsSign(nx,p.y))p.x=nx;
+  const ny=Math.max(312,Math.min(1480,p.y+dy*WALK*dt)); if(!tutHitsSign(p.x,ny))p.y=ny;
+}
 function update(dt){
   S.t+=dt;
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').hidden=true;}
   if(S.alarm>0)S.alarm-=dt;
   const p=S.player;
-  if(!S.infoOpen){
+  for(const o of S.npcs){
+    if(o.pushAt!=null&&S.t>=o.pushAt){o.pushAt=null;o.fall=0;o.fallDir=o.pushDir;S.m.knockedOver++;}
+    if(o.fall!=null)o.fall+=dt;
+  }
+  if(!S.infoOpen&&!S.act.squat&&!pushing(S.act,S.t)){
     let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
     if(dx||dy){const n=Math.hypot(dx,dy);dx/=n;dy/=n;}
     if(dx!==0)p.facing=dx>0?1:-1;
-    const sp=283; // walking speed (was 236, +1/5)
+    const sp=WALK; // walking speed (was 236, +1/5)
     const nx=Math.max(40,Math.min(KERB-24,p.x+dx*sp*dt)); if(dx&&!hitsShelter(nx,p.y)&&!hitsPost(nx,p.y)&&!bumpPeople(nx,p.y,dt))p.x=nx;
     const ny=Math.max(60,Math.min(PLAYER_MAX_Y,p.y+dy*sp*dt)); if(dy&&!hitsShelter(p.x,ny)&&!hitsPost(p.x,ny)&&!bumpPeople(p.x,ny,dt))p.y=ny;
   }
@@ -567,6 +682,37 @@ function update(dt){
 }
 
 /* drawing, in world pixels */
+// one visitor, whichever room she is in (feet at y + 51.5)
+function drawVisitor(p,A,now){
+  let i=img.visitor, hop=0;
+  if(A){
+    const sh=now-A.shove;
+    if(sh>=0&&sh<SHOVE_T)i=sh<SHOVE_HIT?img.shove1:img.shove2;
+    else if(A.squat)i=img.squat;
+    else if(A.wave)i=img.wave;
+    const j=now-A.jump; if(j>=0&&j<JUMP_T)hop=Math.sin(j/JUMP_T*Math.PI)*JUMP_H;
+  }
+  const feet=p.y+51.5;
+  drawSprite(i,p.x,feet-hop,p.facing);
+  if(A&&now-A.yell>=0&&now-A.yell<YELL_T)drawSprite(img.yell,p.x,feet-hop+(A.squat?35:0),p.facing);
+}
+function drawTutorial(t){
+  const T=S.tut, k=cv.width/TUT.w, oy=(cv.height-TUT.h*k)/2;
+  ctx.setTransform(k,0,0,k,-TUT.x*k,-TUT.y*k+oy);
+  ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,1500,2000);
+  put(img.tBg,222,252);
+  const behind=T.p.y+46<752;                          // standing above the sign's foot: the sign is drawn in front of her
+  if(!behind)put(img.tSign,958,664);
+  put(img.tBar,243,1590);
+  put(img.tActions,285,1546);
+  if(T.open)put(img.tText,491,935);
+  // the visitor, at the size she has in the tutorial drawing
+  ctx.save();ctx.translate(T.p.x,T.p.y+46);ctx.scale(TUT_SIZE,TUT_SIZE);ctx.translate(-T.p.x,-T.p.y-51.5);
+  drawVisitor(T.p,S.act,T.t);ctx.restore();
+  if(behind)put(img.tSign,958,664);
+  if(!T.open&&tutNearSign(T.p)){ctx.save();ctx.translate(0,Math.sin(t*4)*4);put(img.tIcon,841,556);ctx.restore();}
+  put(img.tFrame,214,243);
+}
 function put(i,x,y,flipX,flipY){
   if(!ok(i))return;
   const w=i.naturalWidth,h=i.naturalHeight;
@@ -574,6 +720,8 @@ function put(i,x,y,flipX,flipY){
   ctx.save();ctx.translate(x+(flipX?w:0),y+(flipY?h:0));ctx.scale(flipX?-1:1,flipY?-1:1);ctx.drawImage(i,0,0);ctx.restore();
 }
 function draw(t){
+  $('hud').hidden=!!(S&&(S.infoOpen||S.tut));
+  if(S&&S.tut){drawTutorial(t);return;}
   ctx.setTransform(dpr*VIEW,0,0,dpr*VIEW,-VX*dpr*VIEW,-VY*dpr*VIEW);
   ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,WW,WH);
   put(img.street,0,0);
@@ -587,10 +735,8 @@ function draw(t){
   if(S)for(const o of S.npcs)if(o.y<=p.y)drawPerson(o);
   // luggage
   if(ok(img.luggage))put(img.luggage,L.x-img.luggage.naturalWidth/2,L.y-img.luggage.naturalHeight/2,p.facing<0);
-  // visitor: the waving drawing raises the arm on the side she faces
-  const left=p.x-20.5, top=p.y-51.5;
-  if(S&&S.waving&&ok(img.wave)){ if(p.facing>0)put(img.wave,left,top); else put(img.wave,left+41-img.wave.naturalWidth,top,true); }
-  else put(img.visitor,left,top,p.facing<0);
+  // visitor: the action drawings face the same way she does
+  drawVisitor(p,S?S.act:null,S?S.t:0);
   if(S)for(const o of S.npcs)if(o.y>p.y)drawPerson(o);
   // shelter roof sits above the visitor; it turns see-through while she stands under it
   ctx.save();ctx.globalAlpha=S&&S.roofA!=null?S.roofA:1;put(img.shelter,SHELTER.x,SHELTER.y);ctx.restore();
@@ -599,7 +745,6 @@ function draw(t){
   if(S&&S.running&&!S.infoOpen&&nearPost(S.player)){
     ctx.save();ctx.translate(0,Math.sin(t*4)*4);put(img.icon,INFO_ICON.x,INFO_ICON.y);ctx.restore();
   }
-  $('hud').hidden=!!(S&&S.infoOpen);
   if(S&&S.infoOpen){
     // dim the whole street, edge to edge, then show the sign beside the post
     ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,WW,WH);
@@ -608,7 +753,7 @@ function draw(t){
   // the timer runs in the background only (S.t); testers don't see it
 }
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(S&&S.running)update(dt);draw(now/1000);requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(S&&S.running)update(dt);else if(S&&S.tut)updateTutorial(dt);draw(now/1000);requestAnimationFrame(frame);}
 
 /* saved results: Supabase (see supabase/setup.sql) */
 const sb=(window.supabase&&window.RS_CONFIG&&RS_CONFIG.url&&RS_CONFIG.key)?supabase.createClient(RS_CONFIG.url,RS_CONFIG.key,{auth:{persistSession:false}}):null;
@@ -652,12 +797,12 @@ async function submitAnswers(e){
   $('questions').hidden=true; $('thanks').hidden=false;
 }
 $('questions').addEventListener('submit',submitAnswers);
-$('startBtn').addEventListener('click',e=>{e.currentTarget.blur();if(canStart())start();});
+$('startBtn').addEventListener('click',e=>{e.currentTarget.blur();if(canStart())startTutorial();});
 $('continueBtn').addEventListener('click',e=>{e.currentTarget.blur();nextIntro();});
 $('backBtn').addEventListener('click',e=>{e.currentTarget.blur();prevIntro();});
 $('restartBtn').addEventListener('click',e=>{e.currentTarget.blur();newSession();});
 $('copySummary').addEventListener('click',copySummary);
-$('endBtn').addEventListener('click',e=>{e.currentTarget.blur();if(S&&S.running)end(MODE==='remote'?'Ended by tester':'Ended by facilitator');});
+$('endBtn').addEventListener('click',e=>{e.currentTarget.blur();if(S&&S.tut&&!S.running){start();end('Ended in the tutorial');return;}if(S&&S.running)end(MODE==='remote'?'Ended by tester':'Ended by facilitator');});
 $('copyBtn2').addEventListener('click',copyLog);
 // consent → familiarity → story
 const touchOnly=matchMedia('(hover: none) and (pointer: coarse)').matches;

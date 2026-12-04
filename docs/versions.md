@@ -29,6 +29,16 @@ Only compare test results from the same build. A session saved on A 1.0 and one 
   - saving to Supabase.
 - **Testers on this build:** none yet.
 
-## A 1.1 · in development · build 4 → 5 when the first change lands
+## A 1.1 · 4 Dec 2026 · build 5
 
-- **Planned:** new features to the base simulation (to be listed here as they're added).
+- **Why:** early testers said they wasted time guessing the controls, especially people who don't play games. A hint was needed that doesn't give away "wave" as the answer.
+- **Changes:**
+  - **Tutorial room** between the welcome cards and the street, made from Louisa's tutorial drawings: walk, try the actions, open the sign, then Space starts the simulation.
+  - The second welcome card's blue "Press Space to start" button is now the quiet "Press Space to continue →", matching the first card.
+  - **New actions:** 1 Jump, 2 Yell, 3 Wave (new wave_v2 drawing), 4 Squat. Waving moved from Space to key 3; Space now only opens the sign.
+  - **Hidden action P (Push):** not in the actions bar or the tutorial. Pushing a bystander tips them over.
+  - The visitor uses Louisa's updated drawing (visitor_v2); bystanders are the same drawing in grey.
+  - **New log entries:** tutorial time and actions tried, jumps, yells, squats, pushes, people knocked over, Space pressed away from the sign. No database change: these go into the saved event log.
+- **New artwork in `assets/`:** visitor-v2, wave-v2, squat, yell, shove-1, shove-2 and the tutorial-* pieces (white backgrounds removed). The A 1.0 artwork is kept unchanged, because the A 1.0 snapshot still uses it.
+- **Compare with care:** waving moved from Space to key 3, so hand-raise timing on A 1.1 isn't directly comparable with A 1.0.
+- **Testers on this build:** none yet.

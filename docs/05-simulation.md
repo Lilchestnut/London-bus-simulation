@@ -14,10 +14,14 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
 4. **Welcome card 2:** "You need to take a bus to your hotel – **Hyde London City**".
    - At 1.8 s this line slides up (1.2 s).
    - At 3 s, "Please imagine how you would take a bus in real life" fades in (1.2 s).
-   - At 6.5 s the "Press Space to start" button fades in.
+   - At 6.5 s "Press Space to continue →" fades in (same quiet style as card 1; it was a blue "Press Space to start" button until A 1.1).
    - A light grey ← (or the left arrow key) goes back.
-5. **Game:** the task bar reads "Your task · Take the bus to your hotel". Controls are not shown (testers find them; arrow keys walk, Space raises a hand or reads the sign).
-6. **End:**
+5. **Tutorial room (from A 1.1):** Louisa's grey practice room, with an actions bar along the bottom: 1 Jump, 2 Yell, 3 Wave, 4 Squat, Space Open / interact, arrows to walk.
+   - Testers walk around and try the actions. Nothing here is scored.
+   - Near the small sign, the blue "i" appears. Space opens it: "Press Space to start simulation" appears on the white board. Space again starts the street.
+   - Esc closes the sign again.
+6. **Game:** the task bar reads "Your task · Take the bus to your hotel". The actions bar is not shown on the street; testers remember (or rediscover) the keys from the tutorial.
+7. **End:**
    - The title is "You got on the bus" or "Session ended".
    - Two optional questions follow: what made you raise your hand (or not)? Did you read the sign, and why?
    - Then a thank-you message.
@@ -30,7 +34,14 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
   - They never overlap, never stand under the roof or next to the post, and never block the start.
   - Bumping into one nudges it slightly (max 14 px), and each bump is logged.
 - **Stop sign:** a blue "i" icon appears near the post (within 230 px). Space opens Louisa's sign panel over a darkened street; Space or Esc closes it.
-- **Signalling:** a raised hand only stops the bus inside the **waving area** (the strip between the shelter and the kerb, beside the post). Raised hands outside it are logged as "outside the waving area".
+- **Actions (from A 1.1):** several actions, so the hint doesn't give the answer away. Only Wave can stop a bus.
+  - **1 Jump:** a small hop.
+  - **2 Yell:** yell marks appear beside her head, on the side she faces, for about a second.
+  - **3 Wave:** hold to keep the hand up (Louisa's wave_v2 drawing).
+  - **4 Squat:** hold to stay down. She can't walk while squatting.
+  - **Space:** opens the stop sign when she's near the post. Pressed anywhere else, it does nothing (but it's logged).
+  - **P Push (hidden):** not shown anywhere. A short two-frame push (shove_1, shove_2). A bystander just in front of her tips over and stays lying on their side for the rest of the session.
+- **Signalling:** a raised hand (Wave, key 3) only stops the bus inside the **waving area** (the strip between the shelter and the kerb, beside the post). Raised hands outside it are logged as "outside the waving area".
 - **Buses:** no route numbers in Version A (every bus is the right bus).
   - A bus that isn't signalled in time passes by.
   - A signalled bus pulls in, opens its doors for a limited time, then leaves.
@@ -42,6 +53,7 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
 - **Who and where:** tester number (P01, P02…, assigned when saved), source (remote / in-person), screening answer.
 - **Outcome:** result, success, total time.
 - **Behaviour:** buses passed, hand raises, hand raises away from the stop, time of first hand raise, sign opens, sign reading time, boarding door, bumps, number of bystanders.
+- **From A 1.1, in the event log:** time in the tutorial and which actions were tried there; every jump, yell, squat (with how long), push and person knocked over; Space pressed away from the sign. The facilitator summary also counts these.
 - **Answers and log:** the two answers, plus a full event log with timestamps.
 - **Never recorded:** names, emails, audio, video, IP-based location.
 
@@ -74,7 +86,7 @@ Paper couldn't recreate **timing**, which is the core of the problem: a bus arri
 
 Known limitations to discuss in the reflection:
 - game skills mixed up with bus knowledge;
-- the single action button can hint at the answer;
+- the single action button could hint at the answer (A 1.0). From A 1.1 there are four actions plus a tutorial, though the actions bar itself still tells testers that waving exists;
 - classmates aren't true first-time visitors;
 - small numbers of testers;
 - the facilitator's influence;
