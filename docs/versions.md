@@ -29,6 +29,15 @@ Only compare test results from the same build. A session saved on A 1.0 and one 
   - saving to Supabase.
 - **Testers on this build:** none yet.
 
+## A 1.3 · 4 Dec 2026 · build 7 · test version, not live yet
+
+- **Snapshot of the previous build:** `archive/A-1.2/`.
+- **Changes to the tutorial:**
+  - The actions bar shows from the first frame, so testers can read the keys and try them before opening the sign.
+  - The black frame is gone: the tutorial is a plain white screen. When the sign opens, the grey cover reaches the screen edges.
+- **The street game** is unchanged from A 1.1.
+- **Testers on this build:** none yet.
+
 ## A 1.2 · 4 Dec 2026 · build 6
 
 - **Snapshot of the previous build:** `archive/A-1.1/`, online at https://lilchestnut.github.io/London-bus-simulation/archive/A-1.1/.

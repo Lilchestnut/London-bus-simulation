@@ -305,7 +305,7 @@ const ART={street:'assets/street.png',shelter:'assets/shelter.png',post:'assets/
   // the visitor and her actions (A 1.1): every drawing shares one 112 × 112 frame, so they line up
   visitor:'assets/visitor-v2.png',wave:'assets/wave-v2.png',squat:'assets/squat.png',yell:'assets/yell.png',shove1:'assets/shove-1.png',shove2:'assets/shove-2.png',
   // tutorial room (positions are where each piece sits in Louisa's tutorial drawing, 1500 × 2000)
-  tBg:'assets/tutorial-bg.png',tFrame:'assets/tutorial-frame.png',tSign:'assets/tutorial-sign.png',tIcon:'assets/tutorial-icon.png',
+  tBg:'assets/tutorial-bg.png',tSign:'assets/tutorial-sign.png',tIcon:'assets/tutorial-icon.png',
   tText:'assets/tutorial-text.png',tBar:'assets/tutorial-actions-bar.png',tActions:'assets/tutorial-actions.png'};
 const img={}; for(const k in ART){const i=new Image();i.src=ART[k];img[k]=i;}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
@@ -339,7 +339,7 @@ function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round
 resize(); window.addEventListener('resize',resize);
 
 const VLABEL={A:'Stop sign info'};
-const SIM=6; // this build's sessions; earlier builds are shown as (old)
+const SIM=7; // this build's sessions; earlier builds are shown as (old)
 let S=null; const keys={};
 function newSession(){
   const v='A', practice=PRACTICE;
@@ -616,9 +616,9 @@ function updateTutorial(dt){
   let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(dx||dy){const n=Math.hypot(dx,dy);dx/=n;dy/=n;}
   if(dx!==0)p.facing=dx>0?1:-1;
-  // stay inside the frame
+  // stay on screen, above the actions bar
   const nx=Math.max(262,Math.min(1128,p.x+dx*WALK*dt)); if(!tutHitsSign(nx,p.y))p.x=nx;
-  const ny=Math.max(312,Math.min(1690,p.y+dy*WALK*dt)); if(!tutHitsSign(p.x,ny))p.y=ny;
+  const ny=Math.max(312,Math.min(1480,p.y+dy*WALK*dt)); if(!tutHitsSign(p.x,ny))p.y=ny;
 }
 function update(dt){
   S.t+=dt;
@@ -699,8 +699,9 @@ function drawVisitor(p,A,now){
 function drawTutorial(t){
   const T=S.tut, k=cv.width/TUT.w, oy=(cv.height-TUT.h*k)/2;
   ctx.setTransform(k,0,0,k,-TUT.x*k,-TUT.y*k+oy);
-  // the room starts empty: white floor, the sign and the visitor
+  // the room starts as a plain white screen: the sign, the visitor and the actions bar
   ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,1500,2000);
+  if(!T.open){put(img.tBar,243,1590);put(img.tActions,285,1546);}
   const behind=T.p.y+46<752;                          // standing above the sign's foot: the sign is drawn in front of her
   if(!behind)put(img.tSign,958,664);
   // the visitor, at the size she has in the tutorial drawing
@@ -711,11 +712,15 @@ function drawTutorial(t){
   if(T.open){
     // opening the sign: the grey cover tints the room (as in Louisa's drawing, the room shows through it),
     // with the white board, its text and the actions bar on top
-    ctx.save();ctx.globalCompositeOperation='multiply';put(img.tBg,222,252);put(img.tBar,243,1590);ctx.restore();
+    ctx.save();ctx.globalCompositeOperation='multiply';put(img.tBg,222,252);put(img.tBar,243,1590);
+    // the drawn cover stops a few pixels short of the screen edge: carry its grey out to the edges
+    // ('darken' leaves the cover's own grey as it is where the two overlap)
+    ctx.globalCompositeOperation='darken';ctx.fillStyle='#8E8E8E';
+    ctx.fillRect(0,0,1500,264);ctx.fillRect(0,1744,1500,256);ctx.fillRect(0,0,234,2000);ctx.fillRect(1156,0,344,2000);
+    ctx.restore();
     put(img.tText,491,935);
     put(img.tActions,285,1546);
   }
-  put(img.tFrame,214,243);
 }
 function put(i,x,y,flipX,flipY){
   if(!ok(i))return;

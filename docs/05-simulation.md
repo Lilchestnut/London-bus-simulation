@@ -16,9 +16,9 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
    - At 3 s, "Please imagine how you would take a bus in real life" fades in (1.2 s).
    - At 6.5 s "Press Space to continue →" fades in (same quiet style as card 1; it was a blue "Press Space to start" button until A 1.1).
    - A light grey ← (or the left arrow key) goes back.
-5. **Tutorial room (from A 1.1; layout from A 1.2):** an empty white room inside a black frame, with a small sign and the visitor. Nothing else is shown.
-   - Testers walk around (and can try keys if they guess them). Nothing here is scored.
-   - Near the sign, the blue "i" appears. Space opens it: a grey cover tints the room, and a white board says "Press Space to start simulation", with the actions bar along the bottom (1 Jump, 2 Yell, 3 Wave, 4 Squat, Space Open / interact, arrows to walk).
+5. **Tutorial room (from A 1.1; layout from A 1.3):** a plain white screen with a small sign, the visitor, and the actions bar along the bottom (1 Jump, 2 Yell, 3 Wave, 4 Squat, Space Open / interact, arrows to walk).
+   - Testers walk around and try the actions. Nothing here is scored.
+   - Near the sign, the blue "i" appears. Space opens it: a grey cover tints the screen, and a white board says "Press Space to start simulation". The actions bar stays visible.
    - Space again starts the street. Esc closes the sign again.
 6. **Game:** the task bar reads "Your task · Take the bus to your hotel". The actions bar is not shown on the street; testers remember (or rediscover) the keys from the tutorial.
 7. **End:**
