@@ -37,7 +37,13 @@ Only compare test results from the same build. A session saved on A 1.0 and one 
   - The black frame is gone: the tutorial is a plain white screen. When the sign opens, the grey cover reaches the screen edges.
 - **Changes to the street:**
   - The task bar now has the row of action keys underneath "Your task" (Louisa's actions drawing, without the "Actions" label). The visitor stops just above the taller bar.
+- **Waving rules** (prompted by a test run where waving didn't seem to stop the bus):
+  - The waving area is now the strip beside the kerb, from the foot of the stop post to just past the bottom of the shelter. Before, it was wider and started higher.
+  - A wave counts only if it's toward the road, inside the area (walking in with the hand up counts), and started once the bus is already on screen. A hand raised before the bus appears doesn't count until she waves again.
+  - The log now notes when each bus comes into view, and whether each wave faced the road and had a bus in view.
+- **Welcome cards:** Space now moves on straight away, without waiting for the animation and fades.
 - **Yell** now lasts while key 2 is held and disappears when it's released (it showed for about a second before). The log records how long each yell lasted.
+- **Compare with care:** the waving area, the waving rules and the taller task bar all change how hard it is to stop a bus, so A 1.3 results shouldn't be pooled with A 1.0–1.2.
 - **Testers on this build:** none yet.
 
 ## A 1.2 · 4 Dec 2026 · build 6

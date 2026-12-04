@@ -383,9 +383,9 @@ function showIntro1(){
   tl.classList.add('go');                    // tube runs for 3.7 s, then 1.5 s later "continue" fades in
   revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},3700+1500));
 }
-function canContinue(){return $('continueBtn').classList.contains('shown');}
 function nextIntro(){
-  if(!canContinue())return;
+  // Space or → moves on straight away, even before the tube animation and the prompt have finished
+  S.intro1Seen=true;
   clearReveal(); showCard('intro2');
   const im=$('imagine'), sb=$('startBtn'), ho=$('hotel');
   if(S.introSeen){ho.classList.add('up');im.classList.add('shown');sb.classList.add('shown');return;}
@@ -498,7 +498,7 @@ function bumpPeople(nx,ny,dt){
 
 /* geometry */
 // a raised hand only counts inside this strip of pavement beside the stop (between the shelter and the kerb)
-const WAVE_ZONE={x1:158,x2:KERB,y1:260+SHIFT,y2:845+SHIFT};
+const WAVE_ZONE={x1:238,x2:KERB,y1:474,y2:965};
 const inStopZone=p=>p.x>=WAVE_ZONE.x1&&p.x<=WAVE_ZONE.x2&&p.y>=WAVE_ZONE.y1&&p.y<=WAVE_ZONE.y2;
 const nearPost=p=>Math.hypot(p.x-POST.x,p.y-POST.y)<230;
 // only the wall under the shelter (its left edge) is solid; the visitor can walk under the roof
@@ -512,12 +512,19 @@ const underRoof=p=>p.x>SHELTER.x-10&&p.x<SHELTER.x+SHELTER.w+10&&p.y>SHELTER.y-4
 /* actions */
 function openInfo(){S.infoOpen=true;S.infoOpenedAt=S.t;S.m.infoOpens++;log('Opened the stop sign');}
 function closeInfo(){const d=S.t-S.infoOpenedAt;S.m.infoTime+=d;S.infoOpen=false;log('Closed the stop sign','read for '+d.toFixed(1)+' s');}
+/* a wave flags a bus only when all of these are true:
+   - the hand went up facing the road, and she is still facing the road;
+   - she is inside the waving area (she may raise her hand outside it and walk in while it's still up);
+   - the bus was already on screen when the hand went up. A hand raised before the bus appears doesn't count:
+     she has to lower it and wave again once the bus is in view. */
+const towardRoad=p=>p.facing>0;
 function startWave(){
-  S.waving=true;S.waveStart=S.t;S.m.waves++;if(S.m.firstWave==null)S.m.firstWave=S.t;
+  S.waving=true;S.waveStart=S.t;S.waveRoad=towardRoad(S.player);S.m.waves++;if(S.m.firstWave==null)S.m.firstWave=S.t;
   const zone=inStopZone(S.player);if(!zone)S.m.wavesAway++;
-  const near=S.buses.some(b=>b.state==='approach'||b.state==='braking');
-  log('Raised hand',(zone?'in the waving area':'outside the waving area (bus won’t stop)')+(near?', bus approaching':', no bus approaching'));
+  const inView=S.buses.some(b=>b.inView!=null&&(b.state==='approach'||b.state==='braking'));
+  log('Raised hand',(zone?'in the waving area':'outside the waving area')+(S.waveRoad?', facing the road':', facing away from the road')+(inView?', bus in view':', no bus in view'));
 }
+const validWaveFor=b=>S.waving&&S.waveRoad&&towardRoad(S.player)&&inStopZone(S.player)&&b.inView!=null&&S.waveStart>=b.inView;
 function stopWave(){S.waving=false;log('Lowered hand','held '+(S.t-S.waveStart).toFixed(1)+' s');}
 
 /* the action keys (A 1.1). 1 jump, 2 yell (hold), 3 wave (hold), 4 squat (hold), P push (hidden: not shown anywhere).
@@ -565,7 +572,7 @@ window.addEventListener('keydown',e=>{
     const on1=!$('intro1').hidden, on2=!$('intro2').hidden;
     if(on1&&(e.key===' '||e.key==='ArrowRight')){e.preventDefault();if(!e.repeat)nextIntro();return;}
     if(on2&&e.key==='ArrowLeft'){e.preventDefault();prevIntro();return;}
-    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat&&canStart())startTutorial();return;}
+    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat){S.introSeen=true;startTutorial();}return;}
     return;
   }
   const k=e.key, act=actionName(e);
@@ -654,11 +661,12 @@ function update(dt){
   for(const b of S.buses){
     if(b.state==='approach'){
       b.front-=b.v*dt;
-      if(S.waving&&inStopZone(p)&&b.front<WH)b.seen=true;
+      if(b.inView==null&&b.front<VY+VH){b.inView=S.t;log('Bus came into view');}   // its front reaches the bottom edge of the screen
+      if(validWaveFor(b))b.seen=true;
       if(!b.decided&&b.front<=DECISION){
         b.decided=true;
         if(b.seen){b.state='braking';log('Bus pulling in');}
-        else{b.state='passing';S.m.busesPassed++;S.alarm=1.6;log('Bus passed the stop','nobody signalled');}
+        else{b.state='passing';S.m.busesPassed++;S.alarm=1.6;log('Bus passed the stop','no wave toward the road in the waving area');}
       }
     }else if(b.state==='braking'){
       const dist=b.front-STOP_FRONT; b.v=Math.max(32,Math.min(b.v,dist*1.7)); b.front-=b.v*dt;
