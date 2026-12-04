@@ -29,6 +29,13 @@ Only compare test results from the same build. A session saved on A 1.0 and one 
   - saving to Supabase.
 - **Testers on this build:** none yet.
 
+## A 1.2 · 4 Dec 2026 · build 6
+
+- **Snapshot of the previous build:** `archive/A-1.1/`, online at https://lilchestnut.github.io/London-bus-simulation/archive/A-1.1/.
+- **Change:** the tutorial now starts as Louisa drew it: an empty white room with the frame, the sign and the visitor. The grey cover, white board, "Press Space to start simulation" and the actions bar only appear once the sign is opened.
+- **So:** testers see the action keys only after they've found and opened the sign. The street game is unchanged from A 1.1.
+- **Testers on this build:** none yet.
+
 ## A 1.1 · 4 Dec 2026 · build 5
 
 - **Why:** early testers said they wasted time guessing the controls, especially people who don't play games. A hint was needed that doesn't give away "wave" as the answer.
