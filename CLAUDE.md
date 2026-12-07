@@ -34,6 +34,7 @@ Louisa's project for **Making as Enquiry: Experimenting & Iterating** (BA User E
 | `docs/06-process-book-plan.md` | Process book structure, references, patterns and principles |
 | `docs/07-claude-code-sessions.md` | Suggested separate work sessions, with starter prompts |
 | `docs/versions.md` | Version log and the steps for saving each build |
+| `docs/08-city-guide-app.md` | The "Choose your city…" bus-rules app: idea, scope, screens, animation, artwork needed |
 
 ## Repo map
 

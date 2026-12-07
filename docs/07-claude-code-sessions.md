@@ -28,3 +28,6 @@ Writing work (insights, process book text) can happen in Claude Code too, as Mar
 
 ### 6 · Code tidy-up (optional, do once, before session 4)
 > Split index.html into css/style.css, js/game.js, js/intro.js and js/save.js without changing behaviour. Test in Playwright that the full tester flow is identical, then push.
+
+### 7 · City guide app ("Choose your city…")
+> Read docs/08-city-guide-app.md and look at docs/mockups/city-guide-01-choose-city.png. Build screen 1 in a new city-guide/ folder as a phone-sized web prototype: start with the empty teal background, the bus drives in and stops in the middle, then after a short pause "Choose your city…" and the select bar fade in. I'll upload the bus, smoke and shadow PNGs. Test it in Playwright and push.
