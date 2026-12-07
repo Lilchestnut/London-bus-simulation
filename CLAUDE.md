@@ -15,7 +15,8 @@ Louisa's project for **Making as Enquiry: Experimenting & Iterating** (BA User E
 - **Versions:**
   - Letters (A, B…) are different designs that get compared in testing.
   - Numbers (A 1.0, A 1.1…) are updates to the same design.
-  - Before changing the game, follow the steps in `docs/versions.md`: snapshot the current build into `archive/`, raise `SIM` in `index.html`, add it to `BUILDS` in `results.html`, and log the change.
+  - **Small changes don't need a new version.** Edit `index.html` and add one line under "Changes since the last saved version" in `docs/versions.md`. Don't raise the build number or make a snapshot.
+  - Save a new version only when Louisa asks ("save a new version"), or before testing with real people if anything changed since the last saved version. The steps are in `docs/versions.md`.
   - Never edit anything inside `archive/`.
 - Use Louisa's own artwork in `assets/`. Never redraw her characters or art.
 - Headings use Baskerville bold (`Libre Baskerville` fallback); body text is Inter.

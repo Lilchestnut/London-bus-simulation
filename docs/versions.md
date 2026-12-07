@@ -4,16 +4,32 @@
 - **Letters (A, B, C…)** are *different designs* that get compared in testing, e.g. Version B with the approaching-bus alert.
 - **Numbers (A 1.0, A 1.1…)** are *updates to the same design*: new features, fixes, tweaks.
 
-The live game (`index.html`) is always the newest build. Every finished build is saved as a playable snapshot in `archive/`, so earlier versions stay on record.
+The live game (`index.html`) is where all work happens. **Small changes don't need a new version.** A new version is only saved at moments that matter for your evidence.
 
-## Steps for each update to the base game
+## Everyday changes (no new version)
 
-1. **Before changing anything:** copy the current `index.html` into `archive/A-<current>/index.html`, changing its file paths to `../../`, and label it in Git (`A-<current>`).
-2. **Make the changes** in `index.html`.
-3. **Raise the build number:** `const SIM=` in `index.html` goes up by 1, and the build is added to `BUILDS` in `results.html`. Every saved session then records which build the tester played.
-4. **Add an entry below.**
+- Change `index.html` directly: new features, fixes, tweaks.
+- Add one line to **Changes since the last saved version** (just below), so nothing is forgotten.
+- Don't raise the build number, and don't make a snapshot.
 
-Only compare test results from the same build. A session saved on A 1.0 and one saved on A 1.1 played slightly different games.
+## When to save a new version
+
+Save a version only when:
+1. **you're about to test with real people** and anything has changed since the last saved version (so their results are labelled with exactly what they played); or
+2. **you want to keep a milestone** for your process book, e.g. before a big change.
+
+Practice runs don't count: test your own changes as much as you like with `?practice`.
+
+To save, just ask Claude: **"Save a new version."** That means:
+1. raise the build number (`const SIM=` in `index.html`, and add it to `BUILDS` in `results.html`);
+2. copy the game into `archive/A-<number>/index.html`, changing its file paths to `../../`, and add a button for it in `results.html`;
+3. move the "Changes since the last saved version" list into a new entry below, with the date and why.
+
+Only compare test results from the same build.
+
+## Changes since the last saved version
+
+- (none yet)
 
 ---
 
@@ -31,7 +47,7 @@ Only compare test results from the same build. A session saved on A 1.0 and one 
 
 ## A 1.2 · 4 Dec 2026 · build 6
 
-- **Snapshot of the previous build:** `archive/A-1.1/`, online at https://lilchestnut.github.io/London-bus-simulation/archive/A-1.1/.
+- **Snapshot:** `archive/A-1.2/`, online at https://lilchestnut.github.io/London-bus-simulation/archive/A-1.2/. (A 1.1 is at `archive/A-1.1/`.)
 - **Change:** the tutorial now starts as Louisa drew it: an empty white room with the frame, the sign and the visitor. The grey cover, white board, "Press Space to start simulation" and the actions bar only appear once the sign is opened.
 - **So:** testers see the action keys only after they've found and opened the sign. The street game is unchanged from A 1.1.
 - **Testers on this build:** none yet.
