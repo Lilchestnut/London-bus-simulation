@@ -1,5 +1,8 @@
 # 08 · City guide app: "Choose your city…"
 
+> **Moved (7 Dec 2026):** this app is now its own project, `bus-rules-guide`, built locally first, with its own CLAUDE.md, brief, copy and city files. **Cities: London and Vancouver** (Brno dropped). The text below is the original brief, kept for the record.
+
+
 ## The idea
 
 A travel app where a visitor **chooses the city they're going to** and learns **how to take the bus there**, step by step. It's the rules that change from city to city and that navigation apps don't explain.
