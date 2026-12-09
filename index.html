@@ -72,7 +72,9 @@ button.big{font-size:17px;padding:10px 22px}
 .stage{container-type:inline-size}
 .hud{position:absolute;left:3%;right:3%;bottom:3.5%;background:rgba(222,222,222,.92);display:flex;align-items:flex-end;justify-content:space-between;gap:3cqw;padding:2.4cqw 3.5cqw;color:#1B1B1D}
 .hud h2{font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:4.6cqw;line-height:1;margin:0 0 .8cqw}
-.hud .task{display:contents}
+.hud{flex-wrap:wrap;row-gap:2.6cqw}
+.hud .task{display:flex;width:100%;align-items:flex-end;justify-content:space-between;gap:3cqw}
+.hud .keys-art{display:block;width:100%;height:auto}
 .hud h2{margin:0!important}
 .hud p{margin:0;font-size:3.1cqw;text-align:right;padding-bottom:.2cqw}
 #startOverlay{background:#C7C7C7}
@@ -199,6 +201,7 @@ table.sessions{border-collapse:collapse;width:100%;min-width:760px;font-size:14p
     <canvas id="cv"></canvas>
     <div class="hud" id="hud">
       <div class="task"><h2>Your task</h2><p>Take the bus to your hotel</p></div>
+      <img class="keys-art" src="assets/actions-keys.png" alt="Actions: 1 jump, 2 yell, 3 wave, 4 squat, Space open or interact, arrow keys walk">
       
     </div>
     <div class="toast" id="toast" hidden></div>
@@ -297,7 +300,7 @@ const DOOR_FRONT=[55,195], DOOR_MID=[205,345];
 const SHELTER={x:73,y:393+SHIFT,w:136,h:400};
 const POST={x:255,y:300+SHIFT};
 const INFO_ICON={x:86,y:186+SHIFT};
-const PLAYER_MAX_Y=1420; // keeps the visitor above the task bar
+const PLAYER_MAX_Y=1325; // keeps the visitor above the task bar (taller from A 1.3, with the actions row)
 const CAR_X=830;
 const GAPS=[5,9,10,9,11,9,10,10];
 const ART={street:'assets/street.png',shelter:'assets/shelter.png',post:'assets/post.png',icon:'assets/info-icon.png',panel:'assets/info-panel.png',
@@ -305,7 +308,7 @@ const ART={street:'assets/street.png',shelter:'assets/shelter.png',post:'assets/
   // the visitor and her actions (A 1.1): every drawing shares one 112 × 112 frame, so they line up
   visitor:'assets/visitor-v2.png',wave:'assets/wave-v2.png',squat:'assets/squat.png',yell:'assets/yell.png',shove1:'assets/shove-1.png',shove2:'assets/shove-2.png',
   // tutorial room (positions are where each piece sits in Louisa's tutorial drawing, 1500 × 2000)
-  tBg:'assets/tutorial-bg.png',tFrame:'assets/tutorial-frame.png',tSign:'assets/tutorial-sign.png',tIcon:'assets/tutorial-icon.png',
+  tBg:'assets/tutorial-bg.png',tSign:'assets/tutorial-sign.png',tIcon:'assets/tutorial-icon.png',
   tText:'assets/tutorial-text.png',tBar:'assets/tutorial-actions-bar.png',tActions:'assets/tutorial-actions.png'};
 const img={}; for(const k in ART){const i=new Image();i.src=ART[k];img[k]=i;}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
@@ -339,7 +342,7 @@ function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round
 resize(); window.addEventListener('resize',resize);
 
 const VLABEL={A:'Stop sign info'};
-const SIM=6; // this build's sessions; earlier builds are shown as (old)
+const SIM=7; // this build's sessions; earlier builds are shown as (old)
 let S=null; const keys={};
 function newSession(){
   const v='A', practice=PRACTICE;
@@ -380,9 +383,9 @@ function showIntro1(){
   tl.classList.add('go');                    // tube runs for 3.7 s, then 1.5 s later "continue" fades in
   revealTimers.push(setTimeout(()=>{c.classList.add('shown');S.intro1Seen=true;},3700+1500));
 }
-function canContinue(){return $('continueBtn').classList.contains('shown');}
 function nextIntro(){
-  if(!canContinue())return;
+  // Space or → moves on straight away, even before the tube animation and the prompt have finished
+  S.intro1Seen=true;
   clearReveal(); showCard('intro2');
   const im=$('imagine'), sb=$('startBtn'), ho=$('hotel');
   if(S.introSeen){ho.classList.add('up');im.classList.add('shown');sb.classList.add('shown');return;}
@@ -419,7 +422,7 @@ function start(){
 }
 function end(result){
   if(!S||S.ended)return;
-  if(S.infoOpen)closeInfo(); if(S.waving)stopWave(); S.act.squat=false;
+  if(S.infoOpen)closeInfo(); endHeld(false); if(S.waving)stopWave();
   S.m.result=result||S.m.result; log('Session ended',S.m.result); S.ended=true; S.running=false;
   showSummary(); saveSession();
 }
@@ -495,7 +498,7 @@ function bumpPeople(nx,ny,dt){
 
 /* geometry */
 // a raised hand only counts inside this strip of pavement beside the stop (between the shelter and the kerb)
-const WAVE_ZONE={x1:158,x2:KERB,y1:260+SHIFT,y2:845+SHIFT};
+const WAVE_ZONE={x1:238,x2:KERB,y1:474,y2:965};
 const inStopZone=p=>p.x>=WAVE_ZONE.x1&&p.x<=WAVE_ZONE.x2&&p.y>=WAVE_ZONE.y1&&p.y<=WAVE_ZONE.y2;
 const nearPost=p=>Math.hypot(p.x-POST.x,p.y-POST.y)<230;
 // only the wall under the shelter (its left edge) is solid; the visitor can walk under the roof
@@ -509,18 +512,25 @@ const underRoof=p=>p.x>SHELTER.x-10&&p.x<SHELTER.x+SHELTER.w+10&&p.y>SHELTER.y-4
 /* actions */
 function openInfo(){S.infoOpen=true;S.infoOpenedAt=S.t;S.m.infoOpens++;log('Opened the stop sign');}
 function closeInfo(){const d=S.t-S.infoOpenedAt;S.m.infoTime+=d;S.infoOpen=false;log('Closed the stop sign','read for '+d.toFixed(1)+' s');}
+/* a wave flags a bus only when all of these are true:
+   - the hand went up facing the road, and she is still facing the road;
+   - she is inside the waving area (she may raise her hand outside it and walk in while it's still up);
+   - the bus was already on screen when the hand went up. A hand raised before the bus appears doesn't count:
+     she has to lower it and wave again once the bus is in view. */
+const towardRoad=p=>p.facing>0;
 function startWave(){
-  S.waving=true;S.waveStart=S.t;S.m.waves++;if(S.m.firstWave==null)S.m.firstWave=S.t;
+  S.waving=true;S.waveStart=S.t;S.waveRoad=towardRoad(S.player);S.m.waves++;if(S.m.firstWave==null)S.m.firstWave=S.t;
   const zone=inStopZone(S.player);if(!zone)S.m.wavesAway++;
-  const near=S.buses.some(b=>b.state==='approach'||b.state==='braking');
-  log('Raised hand',(zone?'in the waving area':'outside the waving area (bus won’t stop)')+(near?', bus approaching':', no bus approaching'));
+  const inView=S.buses.some(b=>b.inView!=null&&(b.state==='approach'||b.state==='braking'));
+  log('Raised hand',(zone?'in the waving area':'outside the waving area')+(S.waveRoad?', facing the road':', facing away from the road')+(inView?', bus in view':', no bus in view'));
 }
+const validWaveFor=b=>S.waving&&S.waveRoad&&towardRoad(S.player)&&inStopZone(S.player)&&b.inView!=null&&S.waveStart>=b.inView;
 function stopWave(){S.waving=false;log('Lowered hand','held '+(S.t-S.waveStart).toFixed(1)+' s');}
 
-/* the action keys (A 1.1). 1 jump, 2 yell, 3 wave (hold), 4 squat (hold), P push (hidden: not shown anywhere).
+/* the action keys (A 1.1). 1 jump, 2 yell (hold), 3 wave (hold), 4 squat (hold), P push (hidden: not shown anywhere).
    Only a wave inside the waving area stops a bus; the others are there so the answer isn't given away. */
-const JUMP_T=.45, JUMP_H=24, YELL_T=1.1, SHOVE_T=.42, SHOVE_HIT=.14;
-function newActs(){return {jump:-9,yell:-9,shove:-9,squat:false,wave:false};}
+const JUMP_T=.45, JUMP_H=24, SHOVE_T=.42, SHOVE_HIT=.14;
+function newActs(){return {jump:-9,yelling:false,shove:-9,squat:false,wave:false};}
 const ACTION_KEYS={'1':'jump','2':'yell','3':'wave','4':'squat','p':'push','P':'push'};
 function actionName(e){return ACTION_KEYS[e.key]||({Digit1:'jump',Digit2:'yell',Digit3:'wave',Digit4:'squat',KeyP:'push'})[e.code]||null;}
 function pushing(A,now){return now-A.shove<SHOVE_T;}
@@ -531,7 +541,7 @@ function doAction(name,inTut){
   if(pushing(A,now))return;
   if(inTut&&name!=='push')S.tut.tried[name]=(S.tut.tried[name]||0)+1;
   if(name==='jump'){if(A.squat||now-A.jump<JUMP_T)return;A.jump=now;if(!inTut){S.m.jumps++;log('Jumped',inStopZone(S.player)?'in the waving area':'');}}
-  else if(name==='yell'){A.yell=now;if(!inTut){S.m.yells++;log('Yelled',S.buses.some(b=>b.state==='approach')?'bus approaching':'');}}
+  else if(name==='yell'){if(A.yelling)return;A.yelling=true;A.yellStart=now;if(!inTut){S.m.yells++;log('Yelled',S.buses.some(b=>b.state==='approach')?'bus approaching':'');}}
   else if(name==='squat'){if(A.squat||A.wave)return;A.squat=true;A.squatStart=now;if(!inTut){S.m.squats++;log('Squatted');}}
   else if(name==='wave'){if(A.squat||A.wave)return;A.wave=true;if(!inTut)startWave();}
   else if(name==='push'){
@@ -547,10 +557,12 @@ function doAction(name,inTut){
     log('Pushed',t?'a bystander fell over':'nobody there');
   }
 }
+function endHeld(inTut){endAction('wave',inTut);endAction('squat',inTut);endAction('yell',inTut);}
 function endAction(name,inTut){
   const A=S.act;
   if(name==='wave'&&A.wave){A.wave=false;if(!inTut&&S.waving)stopWave();}
   if(name==='squat'&&A.squat){A.squat=false;if(!inTut)log('Stood up','squatted '+(S.t-A.squatStart).toFixed(1)+' s');}
+  if(name==='yell'&&A.yelling){A.yelling=false;if(!inTut)log('Stopped yelling','yelled '+(S.t-A.yellStart).toFixed(1)+' s');}
 }
 
 window.addEventListener('keydown',e=>{
@@ -560,7 +572,7 @@ window.addEventListener('keydown',e=>{
     const on1=!$('intro1').hidden, on2=!$('intro2').hidden;
     if(on1&&(e.key===' '||e.key==='ArrowRight')){e.preventDefault();if(!e.repeat)nextIntro();return;}
     if(on2&&e.key==='ArrowLeft'){e.preventDefault();prevIntro();return;}
-    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat&&canStart())startTutorial();return;}
+    if(on2&&e.key===' '){e.preventDefault();if(!e.repeat){S.introSeen=true;startTutorial();}return;}
     return;
   }
   const k=e.key, act=actionName(e);
@@ -569,7 +581,7 @@ window.addEventListener('keydown',e=>{
     if(k===' '){
       if(e.repeat)return;
       if(S.tut.open){start();return;}
-      if(tutNearSign(S.tut.p)){S.tut.open=true;S.tut.opened++;endAction('wave',true);endAction('squat',true);}
+      if(tutNearSign(S.tut.p)){S.tut.open=true;S.tut.opened++;endHeld(true);}
       return;
     }
     if(k==='Escape'&&S.tut.open){S.tut.open=false;return;}
@@ -583,7 +595,7 @@ window.addEventListener('keydown',e=>{
   if(k===' '){
     if(e.repeat)return;
     if(S.infoOpen){closeInfo();return;}
-    if(nearPost(S.player)){endAction('wave');endAction('squat');openInfo();return;}
+    if(nearPost(S.player)){endHeld(false);openInfo();return;}
     log('Pressed Space','away from the sign');
     return;
   }
@@ -595,7 +607,7 @@ window.addEventListener('keyup',e=>{
   const act=actionName(e);
   if(act&&S&&(S.running||S.tut))endAction(act,!S.running);
 });
-window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(S&&(S.running||S.tut)){endAction('wave',!S.running);endAction('squat',!S.running);}});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(S&&(S.running||S.tut))endHeld(!S.running);});
 stage.addEventListener('mousedown',()=>stage.focus());
 
 function spawnBus(){
@@ -616,9 +628,9 @@ function updateTutorial(dt){
   let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0), dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(dx||dy){const n=Math.hypot(dx,dy);dx/=n;dy/=n;}
   if(dx!==0)p.facing=dx>0?1:-1;
-  // stay inside the frame
+  // stay on screen, above the actions bar
   const nx=Math.max(262,Math.min(1128,p.x+dx*WALK*dt)); if(!tutHitsSign(nx,p.y))p.x=nx;
-  const ny=Math.max(312,Math.min(1690,p.y+dy*WALK*dt)); if(!tutHitsSign(p.x,ny))p.y=ny;
+  const ny=Math.max(312,Math.min(1480,p.y+dy*WALK*dt)); if(!tutHitsSign(p.x,ny))p.y=ny;
 }
 function update(dt){
   S.t+=dt;
@@ -649,11 +661,12 @@ function update(dt){
   for(const b of S.buses){
     if(b.state==='approach'){
       b.front-=b.v*dt;
-      if(S.waving&&inStopZone(p)&&b.front<WH)b.seen=true;
+      if(b.inView==null&&b.front<VY+VH){b.inView=S.t;log('Bus came into view');}   // its front reaches the bottom edge of the screen
+      if(validWaveFor(b))b.seen=true;
       if(!b.decided&&b.front<=DECISION){
         b.decided=true;
         if(b.seen){b.state='braking';log('Bus pulling in');}
-        else{b.state='passing';S.m.busesPassed++;S.alarm=1.6;log('Bus passed the stop','nobody signalled');}
+        else{b.state='passing';S.m.busesPassed++;S.alarm=1.6;log('Bus passed the stop','no wave toward the road in the waving area');}
       }
     }else if(b.state==='braking'){
       const dist=b.front-STOP_FRONT; b.v=Math.max(32,Math.min(b.v,dist*1.7)); b.front-=b.v*dt;
@@ -694,13 +707,14 @@ function drawVisitor(p,A,now){
   }
   const feet=p.y+51.5;
   drawSprite(i,p.x,feet-hop,p.facing);
-  if(A&&now-A.yell>=0&&now-A.yell<YELL_T)drawSprite(img.yell,p.x,feet-hop+(A.squat?35:0),p.facing);
+  if(A&&A.yelling)drawSprite(img.yell,p.x,feet-hop+(A.squat?35:0),p.facing);
 }
 function drawTutorial(t){
   const T=S.tut, k=cv.width/TUT.w, oy=(cv.height-TUT.h*k)/2;
   ctx.setTransform(k,0,0,k,-TUT.x*k,-TUT.y*k+oy);
-  // the room starts empty: white floor, the sign and the visitor
+  // the room starts as a plain white screen: the sign, the visitor and the actions bar
   ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,1500,2000);
+  if(!T.open){put(img.tBar,243,1590);put(img.tActions,285,1546);}
   const behind=T.p.y+46<752;                          // standing above the sign's foot: the sign is drawn in front of her
   if(!behind)put(img.tSign,958,664);
   // the visitor, at the size she has in the tutorial drawing
@@ -711,11 +725,15 @@ function drawTutorial(t){
   if(T.open){
     // opening the sign: the grey cover tints the room (as in Louisa's drawing, the room shows through it),
     // with the white board, its text and the actions bar on top
-    ctx.save();ctx.globalCompositeOperation='multiply';put(img.tBg,222,252);put(img.tBar,243,1590);ctx.restore();
+    ctx.save();ctx.globalCompositeOperation='multiply';put(img.tBg,222,252);put(img.tBar,243,1590);
+    // the drawn cover stops a few pixels short of the screen edge: carry its grey out to the edges
+    // ('darken' leaves the cover's own grey as it is where the two overlap)
+    ctx.globalCompositeOperation='darken';ctx.fillStyle='#8E8E8E';
+    ctx.fillRect(0,0,1500,264);ctx.fillRect(0,1744,1500,256);ctx.fillRect(0,0,234,2000);ctx.fillRect(1156,0,344,2000);
+    ctx.restore();
     put(img.tText,491,935);
     put(img.tActions,285,1546);
   }
-  put(img.tFrame,214,243);
 }
 function put(i,x,y,flipX,flipY){
   if(!ok(i))return;

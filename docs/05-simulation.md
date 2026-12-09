@@ -15,12 +15,13 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
    - At 1.8 s this line slides up (1.2 s).
    - At 3 s, "Please imagine how you would take a bus in real life" fades in (1.2 s).
    - At 6.5 s "Press Space to continue →" fades in (same quiet style as card 1; it was a blue "Press Space to start" button until A 1.1).
+   - **From A 1.3, Space fast-forwards:** on either card, Space moves on straight away, without waiting for the tube animation or the fades. (Until A 1.2, Space only worked once the prompt had appeared.)
    - A light grey ← (or the left arrow key) goes back.
-5. **Tutorial room (from A 1.1; layout from A 1.2):** an empty white room inside a black frame, with a small sign and the visitor. Nothing else is shown.
-   - Testers walk around (and can try keys if they guess them). Nothing here is scored.
-   - Near the sign, the blue "i" appears. Space opens it: a grey cover tints the room, and a white board says "Press Space to start simulation", with the actions bar along the bottom (1 Jump, 2 Yell, 3 Wave, 4 Squat, Space Open / interact, arrows to walk).
+5. **Tutorial room (from A 1.1; layout from A 1.3):** a plain white screen with a small sign, the visitor, and the actions bar along the bottom (1 Jump, 2 Yell, 3 Wave, 4 Squat, Space Open / interact, arrows to walk).
+   - Testers walk around and try the actions. Nothing here is scored.
+   - Near the sign, the blue "i" appears. Space opens it: a grey cover tints the screen, and a white board says "Press Space to start simulation". The actions bar stays visible.
    - Space again starts the street. Esc closes the sign again.
-6. **Game:** the task bar reads "Your task · Take the bus to your hotel". The actions bar is not shown on the street; testers remember (or rediscover) the keys from the tutorial.
+6. **Game:** the task bar reads "Your task · Take the bus to your hotel". From A 1.3, the row of action keys from the tutorial sits underneath (without the "Actions" label), so testers don't need to remember them. The visitor can't walk below the bar.
 7. **End:**
    - The title is "You got on the bus" or "Session ended".
    - Two optional questions follow: what made you raise your hand (or not)? Did you read the sign, and why?
@@ -36,12 +37,18 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
 - **Stop sign:** a blue "i" icon appears near the post (within 230 px). Space opens Louisa's sign panel over a darkened street; Space or Esc closes it.
 - **Actions (from A 1.1):** several actions, so the hint doesn't give the answer away. Only Wave can stop a bus.
   - **1 Jump:** a small hop.
-  - **2 Yell:** yell marks appear beside her head, on the side she faces, for about a second.
+  - **2 Yell:** yell marks appear beside her head, on the side she faces, while the key is held (from A 1.3; before that they showed for about a second).
   - **3 Wave:** hold to keep the hand up (Louisa's wave_v2 drawing).
   - **4 Squat:** hold to stay down. She can't walk while squatting.
   - **Space:** opens the stop sign when she's near the post. Pressed anywhere else, it does nothing (but it's logged).
   - **P Push (hidden):** not shown anywhere. A short two-frame push (shove_1, shove_2). A bystander just in front of her tips over and stays lying on their side for the rest of the session.
-- **Signalling:** a raised hand (Wave, key 3) only stops the bus inside the **waving area** (the strip between the shelter and the kerb, beside the post). Raised hands outside it are logged as "outside the waving area".
+- **Signalling:** a raised hand (Wave, key 3) only stops the bus inside the **waving area**. Raised hands outside it are logged as "outside the waving area".
+  - **The waving area (from A 1.3):** the strip of pavement beside the kerb, from the foot of the stop post down to just past the bottom of the shelter. Until A 1.2 it was wider (reaching under the shelter roof) and started higher, level with the top of the post.
+  - **Rules (from A 1.3).** A wave flags the bus only if all of these hold:
+    - the hand went up **facing the road**, and she is still facing it;
+    - she is **inside the waving area**. She can raise her hand outside it and walk in with it still up;
+    - the bus was **already on screen** when the hand went up. A hand raised before the bus appears doesn't count, even if held. She has to lower it and wave again once the bus is in view.
+  - The bus decides at the same point as before (about halfway up the screen). If no valid wave has happened by then, it passes.
 - **Buses:** no route numbers in Version A (every bus is the right bus).
   - A bus that isn't signalled in time passes by.
   - A signalled bus pulls in, opens its doors for a limited time, then leaves.
@@ -53,6 +60,7 @@ A top-down browser simulation of a London bus stop, drawn in Louisa's artwork. *
 - **Who and where:** tester number (P01, P02…, assigned when saved), source (remote / in-person), screening answer.
 - **Outcome:** result, success, total time.
 - **Behaviour:** buses passed, hand raises, hand raises away from the stop, time of first hand raise, sign opens, sign reading time, boarding door, bumps, number of bystanders.
+- **From A 1.3, in the event log:** when each bus came into view, and for every raised hand whether it was in the waving area, facing the road, and with a bus in view.
 - **From A 1.1, in the event log:** time in the tutorial and which actions were tried there; every jump, yell, squat (with how long), push and person knocked over; Space pressed away from the sign. The facilitator summary also counts these.
 - **Answers and log:** the two answers, plus a full event log with timestamps.
 - **Never recorded:** names, emails, audio, video, IP-based location.
